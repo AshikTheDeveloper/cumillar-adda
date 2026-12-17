@@ -114,7 +114,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#060b13] flex flex-col items-center justify-center p-3 sm:p-6 font-sans text-slate-100 overflow-hidden selection:bg-emerald-500/30 selection:text-emerald-200">
-      {/* Soft Ambient Aesthetic Animations */}
+      {/* Soft Ambient & Continuous Chatbox Animations */}
       <style>{`
         @keyframes softFloatSlow {
           0%, 100% {
@@ -130,6 +130,23 @@ export default function App() {
           }
           50% {
             transform: translate3d(-20px, 18px, 0px) scale(1.05);
+          }
+        }
+        @keyframes chatboxDrift {
+          0% {
+            transform: translate3d(0px, 0px, 0px) rotate(0deg);
+          }
+          25% {
+            transform: translate3d(5px, -7px, 0px) rotate(0.2deg);
+          }
+          50% {
+            transform: translate3d(0px, -11px, 0px) rotate(0deg);
+          }
+          75% {
+            transform: translate3d(-5px, -5px, 0px) rotate(-0.2deg);
+          }
+          100% {
+            transform: translate3d(0px, 0px, 0px) rotate(0deg);
           }
         }
         @keyframes msgPopIn {
@@ -148,6 +165,10 @@ export default function App() {
         .animate-ambient-2 {
           animation: softFloatReverse 13s ease-in-out infinite;
         }
+        .animate-chatbox-drift {
+          animation: chatboxDrift 10s ease-in-out infinite;
+          will-change: transform;
+        }
         .animate-msg-pop {
           animation: msgPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
@@ -160,8 +181,8 @@ export default function App() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(16,185,129,0.06),transparent_60%)]" />
       </div>
 
-      {/* Main Chat Container */}
-      <div className="relative z-10 w-full max-w-md bg-slate-900/75 backdrop-blur-2xl rounded-3xl shadow-2xl shadow-black/60 border border-white/10 overflow-hidden flex flex-col h-[88vh] sm:h-[680px]">
+      {/* Main Moving Chat Container */}
+      <div className="relative z-10 w-full max-w-md bg-slate-900/75 backdrop-blur-2xl rounded-3xl shadow-2xl shadow-emerald-950/60 border border-emerald-400/15 overflow-hidden flex flex-col h-[88vh] sm:h-[680px] animate-chatbox-drift">
         {/* Header */}
         <header className="px-5 py-4 bg-slate-900/80 border-b border-white/10 flex items-center justify-between">
           <div className="flex items-center gap-3">
