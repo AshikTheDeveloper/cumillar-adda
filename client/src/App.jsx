@@ -276,21 +276,111 @@ export default function App() {
             transform: translate3d(-12px, 10px, 0px) rotate(-14deg);
           }
         }
-        @keyframes shootingStarGlide {
-          0%, 72% {
+        @keyframes meteorCrashA {
+          0% {
             opacity: 0;
-            transform: translate3d(0px, 0px, 0px) scale(0.8);
+            transform: translate3d(-65px, -65px, 0px) rotate(36deg) scale(0.88);
           }
-          80% {
-            opacity: 0.75;
+          12% {
+            opacity: 0.9;
           }
-          95% {
+          58% {
+            opacity: 0.95;
+            transform: translate3d(78px, 78px, 0px) rotate(36deg) scale(1);
+          }
+          68% {
             opacity: 0;
-            transform: translate3d(95px, 55px, 0px) scale(1.05);
+            transform: translate3d(84px, 84px, 0px) rotate(36deg) scale(1.06);
           }
           100% {
             opacity: 0;
-            transform: translate3d(95px, 55px, 0px) scale(1.05);
+            transform: translate3d(84px, 84px, 0px) rotate(36deg) scale(1.06);
+          }
+        }
+        @keyframes impactRingA {
+          0%, 56% {
+            opacity: 0;
+            transform: translate3d(0px, 0px, 0px) scale(0.25);
+          }
+          64% {
+            opacity: 0.75;
+          }
+          86% {
+            opacity: 0;
+            transform: translate3d(0px, 0px, 0px) scale(1.85);
+          }
+          100% {
+            opacity: 0;
+            transform: translate3d(0px, 0px, 0px) scale(1.85);
+          }
+        }
+        @keyframes craterGlowA {
+          0%, 56% {
+            opacity: 0;
+            transform: scale(0.7);
+          }
+          65% {
+            opacity: 0.55;
+            transform: scale(1.05);
+          }
+          92% {
+            opacity: 0.12;
+            transform: scale(1);
+          }
+          100% {
+            opacity: 0;
+            transform: scale(0.95);
+          }
+        }
+        @keyframes meteorCrashB {
+          0%, 42% {
+            opacity: 0;
+            transform: translate3d(70px, -60px, 0px) rotate(-36deg) scale(0.85);
+          }
+          52% {
+            opacity: 0.85;
+          }
+          84% {
+            opacity: 0.9;
+            transform: translate3d(-68px, 68px, 0px) rotate(-36deg) scale(1);
+          }
+          92% {
+            opacity: 0;
+            transform: translate3d(-74px, 74px, 0px) rotate(-36deg) scale(1.05);
+          }
+          100% {
+            opacity: 0;
+            transform: translate3d(-74px, 74px, 0px) rotate(-36deg) scale(1.05);
+          }
+        }
+        @keyframes impactRingB {
+          0%, 82% {
+            opacity: 0;
+            transform: scale(0.25);
+          }
+          88% {
+            opacity: 0.7;
+          }
+          100% {
+            opacity: 0;
+            transform: scale(1.75);
+          }
+        }
+        @keyframes subtleImpactTremor {
+          0%, 56%, 68%, 82%, 94%, 100% {
+            transform: translate3d(0px, 0px, 0px);
+          }
+          59% {
+            transform: translate3d(-1.5px, 1.5px, 0px);
+          }
+          62% {
+            transform: translate3d(1.5px, -1px, 0px);
+          }
+          85% {
+            transform: translate3d(1.5px, 1.2px, 0px);
+          }
+          88% {
+            transform: translate3d(-1.2px, -1px, 0px);
           }
         }
         @keyframes starTwinkle {
@@ -331,9 +421,29 @@ export default function App() {
           animation: satelliteDrift 18s ease-in-out infinite;
           will-change: transform;
         }
-        .animate-shooting-star {
-          animation: shootingStarGlide 12s ease-out infinite;
+        .animate-meteor-a {
+          animation: meteorCrashA 11s cubic-bezier(0.35, 0.05, 0.7, 0.9) infinite;
           will-change: transform, opacity;
+        }
+        .animate-impact-ring-a {
+          animation: impactRingA 11s ease-out infinite;
+          will-change: transform, opacity;
+        }
+        .animate-crater-glow-a {
+          animation: craterGlowA 11s ease-out infinite;
+          will-change: transform, opacity;
+        }
+        .animate-meteor-b {
+          animation: meteorCrashB 14s cubic-bezier(0.35, 0.05, 0.7, 0.9) infinite;
+          will-change: transform, opacity;
+        }
+        .animate-impact-ring-b {
+          animation: impactRingB 14s ease-out infinite;
+          will-change: transform, opacity;
+        }
+        .animate-cosmic-tremor {
+          animation: subtleImpactTremor 11s ease-in-out infinite;
+          will-change: transform;
         }
         .animate-star-slow {
           animation: starTwinkle 4.5s ease-in-out infinite;
@@ -479,7 +589,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Chatting / Left Screen */}
+        {/* Chatting / Left Screen with Scroll-Responsive Space & Meteor Impacts */}
         {(status === "chatting" || status === "left") && (
           <>
             <div
@@ -488,7 +598,7 @@ export default function App() {
               onClick={() => setOpenPickerId(null)}
               className="relative flex-1 p-4 overflow-y-auto bg-gradient-to-b from-[#081129] via-[#060c1d] to-[#081024] space-y-4"
             >
-              {/* Scroll-Responsive Space Layer */}
+              {/* Scroll-Responsive Space & Meteor Impact Layer */}
               <div
                 className="pointer-events-none sticky top-0 h-0 overflow-visible z-0 transition-transform duration-150 ease-out"
                 style={{
@@ -498,181 +608,201 @@ export default function App() {
                   )}px, 0px)`,
                 }}
               >
-                <div className="animate-ambient-blue absolute -top-4 left-2 w-56 h-56 rounded-full bg-sky-500/15 blur-3xl" />
-                <div className="animate-ambient-indigo absolute top-28 right-2 w-60 h-60 rounded-full bg-indigo-500/20 blur-3xl" />
+                <div className="animate-cosmic-tremor relative w-full h-[380px]">
+                  <div className="animate-ambient-blue absolute -top-4 left-2 w-56 h-56 rounded-full bg-sky-500/15 blur-3xl" />
+                  <div className="animate-ambient-indigo absolute top-28 right-2 w-60 h-60 rounded-full bg-indigo-500/20 blur-3xl" />
 
-                <svg
-                  viewBox="0 0 360 420"
-                  className="absolute top-0 left-0 w-full h-[380px] opacity-30"
-                  fill="none"
-                >
-                  <polyline
-                    points="38,76 92,52 142,88 184,62"
-                    stroke="rgba(165, 180, 252, 0.35)"
-                    strokeWidth="0.9"
-                    strokeDasharray="2 3"
-                  />
-                  <polyline
-                    points="75,250 138,225 186,270"
-                    stroke="rgba(125, 211, 252, 0.3)"
-                    strokeWidth="0.9"
-                    strokeDasharray="2 3"
-                  />
-                </svg>
+                  <svg
+                    viewBox="0 0 360 420"
+                    className="absolute top-0 left-0 w-full h-[380px] opacity-30"
+                    fill="none"
+                  >
+                    <polyline
+                      points="38,76 92,52 142,88 184,62"
+                      stroke="rgba(165, 180, 252, 0.35)"
+                      strokeWidth="0.9"
+                      strokeDasharray="2 3"
+                    />
+                    <polyline
+                      points="75,250 138,225 186,270"
+                      stroke="rgba(125, 211, 252, 0.3)"
+                      strokeWidth="0.9"
+                      strokeDasharray="2 3"
+                    />
+                  </svg>
 
-                <div className="animate-shooting-star absolute top-12 left-12">
-                  <div className="w-14 h-[1.5px] bg-gradient-to-r from-transparent via-sky-200 to-white rotate-[30deg] rounded-full shadow-[0_0_8px_rgba(186,230,253,0.9)]" />
+                  {/* Large Meteor A + Impact Ripple & Crater Glow */}
+                  <div className="absolute top-28 left-24">
+                    <div className="animate-crater-glow-a w-20 h-20 rounded-full bg-indigo-500/20 blur-xl" />
+                    <div className="animate-impact-ring-a absolute inset-2 rounded-full border border-sky-300/50 shadow-[0_0_16px_rgba(125,211,252,0.35)]" />
+                  </div>
+                  <div className="animate-meteor-a absolute top-10 left-10 flex items-center">
+                    <div className="w-16 h-1.5 bg-gradient-to-r from-transparent via-indigo-400/55 to-sky-200 rounded-full mr-[-4px]" />
+                    <div className="w-5 h-5 rounded-full bg-gradient-to-br from-sky-200 via-indigo-400 to-slate-800 shadow-[0_0_16px_rgba(129,140,248,0.85)] border border-sky-100/40" />
+                  </div>
+
+                  {/* Large Meteor B + Impact Ripple */}
+                  <div className="absolute top-64 right-14">
+                    <div className="animate-impact-ring-b w-16 h-16 rounded-full border border-indigo-300/45 shadow-[0_0_14px_rgba(165,180,252,0.3)]" />
+                  </div>
+                  <div className="animate-meteor-b absolute top-44 right-4 flex items-center">
+                    <div className="w-4 h-4 rounded-full bg-gradient-to-bl from-indigo-200 via-sky-400 to-slate-900 shadow-[0_0_14px_rgba(56,189,248,0.8)] border border-indigo-100/35" />
+                    <div className="w-14 h-1 bg-gradient-to-l from-transparent via-sky-400/50 to-indigo-200 rounded-full ml-[-3px]" />
+                  </div>
+
+                  <span className="animate-star-slow absolute top-14 left-9 w-1.5 h-1.5 rounded-full bg-sky-200/85 shadow-[0_0_6px_rgba(186,230,253,0.85)]" />
+                  <span className="animate-star-slower absolute top-20 left-36 w-1 h-1 rounded-full bg-indigo-200/85" />
+                  <span className="animate-star-slow absolute top-40 left-24 w-1.5 h-1.5 rounded-full bg-white/80" />
+                  <span className="animate-star-slower absolute top-64 left-12 w-1.5 h-1.5 rounded-full bg-indigo-300/80" />
+                  <span className="animate-star-slow absolute top-72 right-1/3 w-1 h-1 rounded-full bg-sky-200/80" />
+
+                  {/* Crescent Moon */}
+                  <svg
+                    viewBox="0 0 80 80"
+                    className="animate-moon absolute top-5 right-4 w-12 h-12 opacity-65"
+                    fill="none"
+                  >
+                    <path
+                      d="M52 16C37.64 16 26 27.64 26 42C26 56.36 37.64 68 52 68C57.62 68 62.82 66.22 67.06 63.18C56.86 61.78 49 53.04 49 42.5C49 31.96 56.86 23.22 67.06 21.82C62.82 18.78 57.62 16 52 16Z"
+                      fill="url(#crescentGrad)"
+                    />
+                    <defs>
+                      <linearGradient
+                        id="crescentGrad"
+                        x1="26"
+                        y1="16"
+                        x2="67"
+                        y2="68"
+                        gradientUnits="userSpaceOnUse"
+                      >
+                        <stop stopColor="#E0F2FE" stopOpacity="0.95" />
+                        <stop offset="1" stopColor="#818CF8" stopOpacity="0.65" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+
+                  {/* Ringed Planet */}
+                  <svg
+                    viewBox="0 0 120 100"
+                    className="animate-planet absolute top-28 right-3 w-20 h-16 opacity-60"
+                    fill="none"
+                  >
+                    <circle cx="60" cy="50" r="18" fill="url(#planetGrad)" />
+                    <ellipse
+                      cx="60"
+                      cy="50"
+                      rx="36"
+                      ry="9.5"
+                      transform="rotate(-20 60 50)"
+                      stroke="rgba(165, 180, 252, 0.75)"
+                      strokeWidth="1.5"
+                    />
+                    <defs>
+                      <linearGradient
+                        id="planetGrad"
+                        x1="42"
+                        y1="32"
+                        x2="78"
+                        y2="68"
+                        gradientUnits="userSpaceOnUse"
+                      >
+                        <stop stopColor="#818CF8" stopOpacity="0.95" />
+                        <stop offset="1" stopColor="#38BDF8" stopOpacity="0.75" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+
+                  {/* Satellite */}
+                  <svg
+                    viewBox="0 0 130 80"
+                    className="animate-satellite absolute top-56 left-3 w-28 h-16 opacity-65"
+                    fill="none"
+                  >
+                    <rect
+                      x="10"
+                      y="31"
+                      width="26"
+                      height="14"
+                      rx="2"
+                      stroke="rgba(125, 211, 252, 0.85)"
+                      strokeWidth="1.4"
+                      fill="rgba(56, 189, 248, 0.2)"
+                    />
+                    <line
+                      x1="19"
+                      y1="31"
+                      x2="19"
+                      y2="45"
+                      stroke="rgba(125, 211, 252, 0.55)"
+                      strokeWidth="1"
+                    />
+                    <line
+                      x1="28"
+                      y1="31"
+                      x2="28"
+                      y2="45"
+                      stroke="rgba(125, 211, 252, 0.55)"
+                      strokeWidth="1"
+                    />
+                    <rect
+                      x="44"
+                      y="28"
+                      width="24"
+                      height="20"
+                      rx="3.5"
+                      stroke="rgba(199, 210, 254, 0.9)"
+                      strokeWidth="1.5"
+                      fill="rgba(99, 102, 241, 0.3)"
+                    />
+                    <circle
+                      cx="56"
+                      cy="38"
+                      r="4.5"
+                      stroke="rgba(125, 211, 252, 0.85)"
+                      strokeWidth="1.3"
+                    />
+                    <rect
+                      x="76"
+                      y="31"
+                      width="26"
+                      height="14"
+                      rx="2"
+                      stroke="rgba(125, 211, 252, 0.85)"
+                      strokeWidth="1.4"
+                      fill="rgba(56, 189, 248, 0.2)"
+                    />
+                    <line
+                      x1="85"
+                      y1="31"
+                      x2="85"
+                      y2="45"
+                      stroke="rgba(125, 211, 252, 0.55)"
+                      strokeWidth="1"
+                    />
+                    <line
+                      x1="94"
+                      y1="31"
+                      x2="94"
+                      y2="45"
+                      stroke="rgba(125, 211, 252, 0.55)"
+                      strokeWidth="1"
+                    />
+                    <line
+                      x1="56"
+                      y1="28"
+                      x2="56"
+                      y2="15"
+                      stroke="rgba(165, 180, 252, 0.85)"
+                      strokeWidth="1.4"
+                    />
+                    <circle
+                      cx="56"
+                      cy="13"
+                      r="2.5"
+                      fill="rgba(125, 211, 252, 0.95)"
+                    />
+                  </svg>
                 </div>
-
-                <span className="animate-star-slow absolute top-14 left-9 w-1.5 h-1.5 rounded-full bg-sky-200/85 shadow-[0_0_6px_rgba(186,230,253,0.85)]" />
-                <span className="animate-star-slower absolute top-20 left-36 w-1 h-1 rounded-full bg-indigo-200/85" />
-                <span className="animate-star-slow absolute top-40 left-24 w-1.5 h-1.5 rounded-full bg-white/80" />
-                <span className="animate-star-slower absolute top-64 left-12 w-1.5 h-1.5 rounded-full bg-indigo-300/80" />
-                <span className="animate-star-slow absolute top-72 right-1/3 w-1 h-1 rounded-full bg-sky-200/80" />
-
-                <svg
-                  viewBox="0 0 80 80"
-                  className="animate-moon absolute top-5 right-4 w-12 h-12 opacity-65"
-                  fill="none"
-                >
-                  <path
-                    d="M52 16C37.64 16 26 27.64 26 42C26 56.36 37.64 68 52 68C57.62 68 62.82 66.22 67.06 63.18C56.86 61.78 49 53.04 49 42.5C49 31.96 56.86 23.22 67.06 21.82C62.82 18.78 57.62 16 52 16Z"
-                    fill="url(#crescentGrad)"
-                  />
-                  <defs>
-                    <linearGradient
-                      id="crescentGrad"
-                      x1="26"
-                      y1="16"
-                      x2="67"
-                      y2="68"
-                      gradientUnits="userSpaceOnUse"
-                    >
-                      <stop stopColor="#E0F2FE" stopOpacity="0.95" />
-                      <stop offset="1" stopColor="#818CF8" stopOpacity="0.65" />
-                    </linearGradient>
-                  </defs>
-                </svg>
-
-                <svg
-                  viewBox="0 0 120 100"
-                  className="animate-planet absolute top-28 right-3 w-20 h-16 opacity-60"
-                  fill="none"
-                >
-                  <circle cx="60" cy="50" r="18" fill="url(#planetGrad)" />
-                  <ellipse
-                    cx="60"
-                    cy="50"
-                    rx="36"
-                    ry="9.5"
-                    transform="rotate(-20 60 50)"
-                    stroke="rgba(165, 180, 252, 0.75)"
-                    strokeWidth="1.5"
-                  />
-                  <defs>
-                    <linearGradient
-                      id="planetGrad"
-                      x1="42"
-                      y1="32"
-                      x2="78"
-                      y2="68"
-                      gradientUnits="userSpaceOnUse"
-                    >
-                      <stop stopColor="#818CF8" stopOpacity="0.95" />
-                      <stop offset="1" stopColor="#38BDF8" stopOpacity="0.75" />
-                    </linearGradient>
-                  </defs>
-                </svg>
-
-                <svg
-                  viewBox="0 0 130 80"
-                  className="animate-satellite absolute top-56 left-3 w-28 h-16 opacity-65"
-                  fill="none"
-                >
-                  <rect
-                    x="10"
-                    y="31"
-                    width="26"
-                    height="14"
-                    rx="2"
-                    stroke="rgba(125, 211, 252, 0.85)"
-                    strokeWidth="1.4"
-                    fill="rgba(56, 189, 248, 0.2)"
-                  />
-                  <line
-                    x1="19"
-                    y1="31"
-                    x2="19"
-                    y2="45"
-                    stroke="rgba(125, 211, 252, 0.55)"
-                    strokeWidth="1"
-                  />
-                  <line
-                    x1="28"
-                    y1="31"
-                    x2="28"
-                    y2="45"
-                    stroke="rgba(125, 211, 252, 0.55)"
-                    strokeWidth="1"
-                  />
-                  <rect
-                    x="44"
-                    y="28"
-                    width="24"
-                    height="20"
-                    rx="3.5"
-                    stroke="rgba(199, 210, 254, 0.9)"
-                    strokeWidth="1.5"
-                    fill="rgba(99, 102, 241, 0.3)"
-                  />
-                  <circle
-                    cx="56"
-                    cy="38"
-                    r="4.5"
-                    stroke="rgba(125, 211, 252, 0.85)"
-                    strokeWidth="1.3"
-                  />
-                  <rect
-                    x="76"
-                    y="31"
-                    width="26"
-                    height="14"
-                    rx="2"
-                    stroke="rgba(125, 211, 252, 0.85)"
-                    strokeWidth="1.4"
-                    fill="rgba(56, 189, 248, 0.2)"
-                  />
-                  <line
-                    x1="85"
-                    y1="31"
-                    x2="85"
-                    y2="45"
-                    stroke="rgba(125, 211, 252, 0.55)"
-                    strokeWidth="1"
-                  />
-                  <line
-                    x1="94"
-                    y1="31"
-                    x2="94"
-                    y2="45"
-                    stroke="rgba(125, 211, 252, 0.55)"
-                    strokeWidth="1"
-                  />
-                  <line
-                    x1="56"
-                    y1="28"
-                    x2="56"
-                    y2="15"
-                    stroke="rgba(165, 180, 252, 0.85)"
-                    strokeWidth="1.4"
-                  />
-                  <circle
-                    cx="56"
-                    cy="13"
-                    r="2.5"
-                    fill="rgba(125, 211, 252, 0.95)"
-                  />
-                </svg>
               </div>
 
               <div className="relative z-10 text-center my-2">
@@ -701,7 +831,6 @@ export default function App() {
                       isMe ? "items-end" : "items-start"
                     }`}
                   >
-                    {/* Reaction Picker Popover */}
                     {openPickerId === m.id && (
                       <div
                         className={`mb-1.5 flex items-center gap-1 px-2 py-1 rounded-2xl bg-slate-900/95 border border-indigo-400/25 shadow-xl z-30 ${
@@ -736,7 +865,6 @@ export default function App() {
                         isMe ? "flex-row-reverse" : "flex-row"
                       }`}
                     >
-                      {/* Message Bubble */}
                       <div
                         className={`px-3.5 py-2.5 rounded-2xl text-sm shadow-md ${
                           isMe
@@ -766,7 +894,6 @@ export default function App() {
                         <p className="leading-relaxed break-words">{m.text}</p>
                       </div>
 
-                      {/* Quick Action Buttons (Reply & Reaction) */}
                       <div className="flex items-center gap-1 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
                         <button
                           type="button"
@@ -791,7 +918,6 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Displayed Reactions */}
                     {activeReactions.length > 0 && (
                       <div
                         className={`mt-1 flex flex-wrap items-center gap-1 ${
