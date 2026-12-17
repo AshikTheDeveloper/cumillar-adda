@@ -114,7 +114,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#050915] flex flex-col items-center justify-center p-3 sm:p-6 font-sans text-slate-100 overflow-hidden selection:bg-indigo-500/30 selection:text-sky-200">
-      {/* Blue, Indigo & Calm Space Animations */}
+      {/* Unique Cosmic Night, Crescent & Space Animations */}
       <style>{`
         @keyframes softFloatSlow {
           0%, 100% {
@@ -130,6 +130,14 @@ export default function App() {
           }
           50% {
             transform: translate3d(-18px, 16px, 0px) scale(1.05);
+          }
+        }
+        @keyframes moonFloat {
+          0%, 100% {
+            transform: translate3d(0px, 0px, 0px) rotate(-6deg);
+          }
+          50% {
+            transform: translate3d(-8px, 10px, 0px) rotate(4deg);
           }
         }
         @keyframes planetFloat {
@@ -149,6 +157,23 @@ export default function App() {
           }
           100% {
             transform: translate3d(-12px, 10px, 0px) rotate(-14deg);
+          }
+        }
+        @keyframes shootingStarGlide {
+          0%, 72% {
+            opacity: 0;
+            transform: translate3d(0px, 0px, 0px) scale(0.8);
+          }
+          80% {
+            opacity: 0.75;
+          }
+          95% {
+            opacity: 0;
+            transform: translate3d(95px, 55px, 0px) scale(1.05);
+          }
+          100% {
+            opacity: 0;
+            transform: translate3d(95px, 55px, 0px) scale(1.05);
           }
         }
         @keyframes starTwinkle {
@@ -177,6 +202,10 @@ export default function App() {
         .animate-ambient-indigo {
           animation: softFloatReverse 14s ease-in-out infinite;
         }
+        .animate-moon {
+          animation: moonFloat 15s ease-in-out infinite;
+          will-change: transform;
+        }
         .animate-planet {
           animation: planetFloat 14s ease-in-out infinite;
           will-change: transform;
@@ -184,6 +213,10 @@ export default function App() {
         .animate-satellite {
           animation: satelliteDrift 18s ease-in-out infinite;
           will-change: transform;
+        }
+        .animate-shooting-star {
+          animation: shootingStarGlide 12s ease-out infinite;
+          will-change: transform, opacity;
         }
         .animate-star-slow {
           animation: starTwinkle 4.5s ease-in-out infinite;
@@ -329,52 +362,96 @@ export default function App() {
           </div>
         )}
 
-        {/* Chatting / Left Screen with Visible & Soothing Blue-Indigo Space Scene */}
+        {/* Chatting / Left Screen with Unique Cosmic Night Aesthetic */}
         {(status === "chatting" || status === "left") && (
           <>
-            <div className="relative flex-1 p-4 overflow-y-auto bg-gradient-to-b from-[#081026] via-[#070d20] to-[#091129] space-y-3">
-              {/* Space Scene Layer (Stars, Planet & Satellite) */}
+            <div className="relative flex-1 p-4 overflow-y-auto bg-gradient-to-b from-[#081129] via-[#060c1d] to-[#081024] space-y-3">
+              {/* Unique Cosmic Layer (Crescent Moon, Constellation, Planet, Satellite & Shooting Star) */}
               <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
                 {/* Soft Blue & Indigo Nebula Glows */}
                 <div className="animate-ambient-blue absolute top-6 left-4 w-56 h-56 rounded-full bg-sky-500/15 blur-3xl" />
                 <div className="animate-ambient-indigo absolute bottom-10 right-4 w-64 h-64 rounded-full bg-indigo-500/20 blur-3xl" />
 
+                {/* Subtle Constellation Lines */}
+                <svg
+                  viewBox="0 0 360 420"
+                  className="absolute inset-0 w-full h-full opacity-30"
+                  fill="none"
+                >
+                  <polyline
+                    points="38,76 92,52 142,88 184,62"
+                    stroke="rgba(165, 180, 252, 0.35)"
+                    strokeWidth="0.9"
+                    strokeDasharray="2 3"
+                  />
+                  <polyline
+                    points="85,295 148,268 196,315"
+                    stroke="rgba(125, 211, 252, 0.3)"
+                    strokeWidth="0.9"
+                    strokeDasharray="2 3"
+                  />
+                </svg>
+
+                {/* Soft Shooting Star */}
+                <div className="animate-shooting-star absolute top-14 left-12">
+                  <div className="w-14 h-[1.5px] bg-gradient-to-r from-transparent via-sky-200 to-white rotate-[30deg] rounded-full shadow-[0_0_8px_rgba(186,230,253,0.9)]" />
+                </div>
+
                 {/* Twinkling Stars */}
-                <span className="animate-star-slow absolute top-10 left-8 w-1.5 h-1.5 rounded-full bg-sky-200/80 shadow-[0_0_6px_rgba(186,230,253,0.8)]" />
-                <span className="animate-star-slower absolute top-24 left-1/3 w-1 h-1 rounded-full bg-indigo-200/80" />
-                <span className="animate-star-slow absolute top-44 right-12 w-1.5 h-1.5 rounded-full bg-sky-100/80" />
-                <span className="animate-star-slower absolute bottom-24 left-12 w-1.5 h-1.5 rounded-full bg-indigo-300/75" />
-                <span className="animate-star-slow absolute bottom-14 right-1/3 w-1 h-1 rounded-full bg-white/75" />
+                <span className="animate-star-slow absolute top-16 left-9 w-1.5 h-1.5 rounded-full bg-sky-200/85 shadow-[0_0_6px_rgba(186,230,253,0.85)]" />
+                <span className="animate-star-slower absolute top-20 left-36 w-1 h-1 rounded-full bg-indigo-200/85" />
+                <span className="animate-star-slow absolute top-36 left-24 w-1.5 h-1.5 rounded-full bg-white/80" />
+                <span className="animate-star-slower absolute bottom-28 left-12 w-1.5 h-1.5 rounded-full bg-indigo-300/80" />
+                <span className="animate-star-slow absolute bottom-16 right-1/3 w-1 h-1 rounded-full bg-sky-200/80" />
+
+                {/* Gentle Floating Crescent Moon */}
+                <svg
+                  viewBox="0 0 80 80"
+                  className="animate-moon absolute top-6 right-5 w-12 h-12 opacity-65"
+                  fill="none"
+                >
+                  <path
+                    d="M52 16C37.64 16 26 27.64 26 42C26 56.36 37.64 68 52 68C57.62 68 62.82 66.22 67.06 63.18C56.86 61.78 49 53.04 49 42.5C49 31.96 56.86 23.22 67.06 21.82C62.82 18.78 57.62 16 52 16Z"
+                    fill="url(#crescentGrad)"
+                  />
+                  <defs>
+                    <linearGradient
+                      id="crescentGrad"
+                      x1="26"
+                      y1="16"
+                      x2="67"
+                      y2="68"
+                      gradientUnits="userSpaceOnUse"
+                    >
+                      <stop stopColor="#E0F2FE" stopOpacity="0.95" />
+                      <stop offset="1" stopColor="#818CF8" stopOpacity="0.65" />
+                    </linearGradient>
+                  </defs>
+                </svg>
 
                 {/* Floating Ringed Planet */}
                 <svg
                   viewBox="0 0 120 100"
-                  className="animate-planet absolute top-12 right-4 w-24 h-20 opacity-65"
+                  className="animate-planet absolute top-28 right-3 w-20 h-16 opacity-60"
                   fill="none"
                 >
-                  <circle cx="60" cy="50" r="19" fill="url(#planetGrad)" />
-                  <circle
-                    cx="54"
-                    cy="44"
-                    r="5"
-                    fill="rgba(224, 242, 254, 0.25)"
-                  />
+                  <circle cx="60" cy="50" r="18" fill="url(#planetGrad)" />
                   <ellipse
                     cx="60"
                     cy="50"
-                    rx="38"
-                    ry="10"
+                    rx="36"
+                    ry="9.5"
                     transform="rotate(-20 60 50)"
                     stroke="rgba(165, 180, 252, 0.75)"
-                    strokeWidth="1.6"
+                    strokeWidth="1.5"
                   />
                   <defs>
                     <linearGradient
                       id="planetGrad"
-                      x1="41"
-                      y1="31"
-                      x2="79"
-                      y2="69"
+                      x1="42"
+                      y1="32"
+                      x2="78"
+                      y2="68"
                       gradientUnits="userSpaceOnUse"
                     >
                       <stop stopColor="#818CF8" stopOpacity="0.95" />
@@ -386,10 +463,9 @@ export default function App() {
                 {/* Drifting Satellite */}
                 <svg
                   viewBox="0 0 130 80"
-                  className="animate-satellite absolute bottom-16 left-4 w-28 h-16 opacity-65"
+                  className="animate-satellite absolute bottom-14 left-4 w-28 h-16 opacity-65"
                   fill="none"
                 >
-                  {/* Left Solar Panel */}
                   <rect
                     x="10"
                     y="31"
@@ -416,8 +492,6 @@ export default function App() {
                     stroke="rgba(125, 211, 252, 0.55)"
                     strokeWidth="1"
                   />
-
-                  {/* Center Satellite Body */}
                   <rect
                     x="44"
                     y="28"
@@ -435,8 +509,6 @@ export default function App() {
                     stroke="rgba(125, 211, 252, 0.85)"
                     strokeWidth="1.3"
                   />
-
-                  {/* Right Solar Panel */}
                   <rect
                     x="76"
                     y="31"
@@ -463,8 +535,6 @@ export default function App() {
                     stroke="rgba(125, 211, 252, 0.55)"
                     strokeWidth="1"
                   />
-
-                  {/* Antenna */}
                   <line
                     x1="56"
                     y1="28"
@@ -483,7 +553,7 @@ export default function App() {
               </div>
 
               <div className="relative z-10 text-center my-2">
-                <span className="text-[11px] bg-indigo-500/15 text-sky-300 px-3 py-1 rounded-full border border-indigo-400/25">
+                <span className="text-[11px] bg-indigo-500/15 text-sky-300 px-3 py-1 rounded-full border border-indigo-400/25 backdrop-blur-sm">
                   তুমি এখন {partnerArea}-এর একজনের সাথে যুক্ত আছো
                 </span>
               </div>
@@ -505,7 +575,7 @@ export default function App() {
                     className={`max-w-[78%] px-4 py-2.5 rounded-2xl text-sm shadow-md ${
                       m.sender === "me"
                         ? "bg-gradient-to-br from-emerald-500 to-teal-500 text-slate-950 font-medium rounded-br-sm shadow-emerald-950/40"
-                        : "bg-slate-800/85 backdrop-blur-sm text-slate-100 border border-indigo-300/15 rounded-bl-sm"
+                        : "bg-slate-800/80 backdrop-blur-md text-slate-100 border border-indigo-300/20 rounded-bl-sm shadow-indigo-950/30"
                     }`}
                   >
                     <p className="leading-relaxed break-words">{m.text}</p>
