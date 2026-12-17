@@ -113,7 +113,7 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#050914] flex flex-col items-center justify-center p-3 sm:p-6 font-sans text-slate-100 overflow-hidden selection:bg-indigo-500/30 selection:text-sky-200">
+    <div className="relative min-h-screen bg-[#050915] flex flex-col items-center justify-center p-3 sm:p-6 font-sans text-slate-100 overflow-hidden selection:bg-indigo-500/30 selection:text-sky-200">
       {/* Blue, Indigo & Calm Space Animations */}
       <style>{`
         @keyframes softFloatSlow {
@@ -134,31 +134,31 @@ export default function App() {
         }
         @keyframes planetFloat {
           0%, 100% {
-            transform: translate3d(0px, 0px, 0px) rotate(-4deg);
+            transform: translate3d(0px, 0px, 0px) rotate(-5deg);
           }
           50% {
-            transform: translate3d(8px, -10px, 0px) rotate(4deg);
+            transform: translate3d(-10px, 12px, 0px) rotate(5deg);
           }
         }
         @keyframes satelliteDrift {
           0% {
-            transform: translate3d(-14px, 12px, 0px) rotate(-14deg);
+            transform: translate3d(-12px, 10px, 0px) rotate(-14deg);
           }
           50% {
-            transform: translate3d(18px, -14px, 0px) rotate(-6deg);
+            transform: translate3d(18px, -14px, 0px) rotate(-4deg);
           }
           100% {
-            transform: translate3d(-14px, 12px, 0px) rotate(-14deg);
+            transform: translate3d(-12px, 10px, 0px) rotate(-14deg);
           }
         }
         @keyframes starTwinkle {
           0%, 100% {
-            opacity: 0.25;
+            opacity: 0.35;
             transform: scale(0.9);
           }
           50% {
-            opacity: 0.8;
-            transform: scale(1.15);
+            opacity: 0.95;
+            transform: scale(1.25);
           }
         }
         @keyframes msgPopIn {
@@ -178,35 +178,35 @@ export default function App() {
           animation: softFloatReverse 14s ease-in-out infinite;
         }
         .animate-planet {
-          animation: planetFloat 16s ease-in-out infinite;
+          animation: planetFloat 14s ease-in-out infinite;
           will-change: transform;
         }
         .animate-satellite {
-          animation: satelliteDrift 22s ease-in-out infinite;
+          animation: satelliteDrift 18s ease-in-out infinite;
           will-change: transform;
         }
         .animate-star-slow {
-          animation: starTwinkle 5.5s ease-in-out infinite;
+          animation: starTwinkle 4.5s ease-in-out infinite;
         }
         .animate-star-slower {
-          animation: starTwinkle 8s ease-in-out infinite;
+          animation: starTwinkle 7s ease-in-out infinite;
         }
         .animate-msg-pop {
           animation: msgPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
       `}</style>
 
-      {/* Outer Night Sky Glows (Blue + Indigo + Subtle Emerald) */}
+      {/* Outer Night Sky Glows (Blue + Indigo) */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="animate-ambient-blue absolute -top-24 -left-20 w-80 h-80 rounded-full bg-sky-500/10 blur-3xl" />
-        <div className="animate-ambient-indigo absolute -bottom-24 -right-20 w-80 h-80 rounded-full bg-indigo-500/15 blur-3xl" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.09),transparent_60%)]" />
+        <div className="animate-ambient-blue absolute -top-24 -left-20 w-80 h-80 rounded-full bg-sky-500/15 blur-3xl" />
+        <div className="animate-ambient-indigo absolute -bottom-24 -right-20 w-80 h-80 rounded-full bg-indigo-500/20 blur-3xl" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.12),transparent_60%)]" />
       </div>
 
       {/* Main Chat Container */}
-      <div className="relative z-10 w-full max-w-md bg-slate-900/80 backdrop-blur-2xl rounded-3xl shadow-2xl shadow-indigo-950/70 border border-indigo-400/15 overflow-hidden flex flex-col h-[88vh] sm:h-[680px]">
+      <div className="relative z-10 w-full max-w-md bg-slate-900/80 backdrop-blur-2xl rounded-3xl shadow-2xl shadow-indigo-950/70 border border-indigo-400/20 overflow-hidden flex flex-col h-[88vh] sm:h-[680px]">
         {/* Header */}
-        <header className="relative z-20 px-5 py-4 bg-slate-900/85 border-b border-white/10 flex items-center justify-between">
+        <header className="relative z-20 px-5 py-4 bg-slate-900/90 border-b border-white/10 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 via-sky-500 to-emerald-400 flex items-center justify-center text-slate-950 shadow-lg shadow-indigo-500/20">
               <MessageCircle className="w-5 h-5 stroke-[2.2]" />
@@ -219,7 +219,7 @@ export default function App() {
                 <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
                 <span>Anonymous • কুমিল্লা</span>
                 {typeof onlineCount === "number" && (
-                  <span className="text-sky-300/90 font-medium">
+                  <span className="text-sky-300 font-medium">
                     • {onlineCount} জন active
                   </span>
                 )}
@@ -239,8 +239,8 @@ export default function App() {
         {status === "idle" && (
           <div className="relative flex-1 flex flex-col justify-between p-6 overflow-y-auto animate-msg-pop">
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
-              <div className="animate-ambient-blue absolute -top-10 -left-10 w-52 h-52 rounded-full bg-sky-500/[0.08] blur-3xl" />
-              <div className="animate-ambient-indigo absolute -bottom-12 -right-10 w-56 h-56 rounded-full bg-indigo-500/[0.1] blur-3xl" />
+              <div className="animate-ambient-blue absolute -top-10 -left-10 w-52 h-52 rounded-full bg-sky-500/10 blur-3xl" />
+              <div className="animate-ambient-indigo absolute -bottom-12 -right-10 w-56 h-56 rounded-full bg-indigo-500/15 blur-3xl" />
             </div>
 
             <div className="relative z-10 text-center mt-3">
@@ -291,7 +291,7 @@ export default function App() {
               </button>
             </div>
 
-            <div className="relative z-10 flex items-start gap-2.5 bg-indigo-500/[0.07] p-3.5 rounded-2xl border border-indigo-400/15 text-xs text-slate-400">
+            <div className="relative z-10 flex items-start gap-2.5 bg-indigo-500/[0.08] p-3.5 rounded-2xl border border-indigo-400/15 text-xs text-slate-400">
               <ShieldCheck className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
               <p className="leading-relaxed">
                 শালীনতা বজায় রাখুন এবং কারো সাথে ব্যক্তিগত তথ্য (নাম, ফোন নম্বর, ঠিকানা) শেয়ার করবেন না।
@@ -304,8 +304,8 @@ export default function App() {
         {status === "waiting" && (
           <div className="relative flex-1 flex flex-col items-center justify-center p-6 text-center animate-msg-pop overflow-hidden">
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
-              <div className="animate-ambient-blue absolute top-10 left-8 w-48 h-48 rounded-full bg-sky-500/[0.08] blur-3xl" />
-              <div className="animate-ambient-indigo absolute bottom-10 right-8 w-52 h-52 rounded-full bg-indigo-500/[0.1] blur-3xl" />
+              <div className="animate-ambient-blue absolute top-10 left-8 w-48 h-48 rounded-full bg-sky-500/10 blur-3xl" />
+              <div className="animate-ambient-indigo absolute bottom-10 right-8 w-52 h-52 rounded-full bg-indigo-500/15 blur-3xl" />
             </div>
 
             <div className="relative z-10 mb-6">
@@ -329,146 +329,155 @@ export default function App() {
           </div>
         )}
 
-        {/* Chatting / Left Screen with Soothing Blue-Indigo Space Scene */}
+        {/* Chatting / Left Screen with Visible & Soothing Blue-Indigo Space Scene */}
         {(status === "chatting" || status === "left") && (
           <>
-            <div className="relative flex-1 p-4 overflow-y-auto bg-gradient-to-b from-[#070d1d] via-[#060b19] to-[#080d1e] space-y-3">
-              {/* Calm Moving Space Layer (Stars, Planet & Satellite) */}
-              <div className="pointer-events-none sticky top-0 h-0 overflow-visible z-0">
+            <div className="relative flex-1 p-4 overflow-y-auto bg-gradient-to-b from-[#081026] via-[#070d20] to-[#091129] space-y-3">
+              {/* Space Scene Layer (Stars, Planet & Satellite) */}
+              <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
                 {/* Soft Blue & Indigo Nebula Glows */}
-                <div className="animate-ambient-blue absolute -top-6 -left-10 w-56 h-56 rounded-full bg-sky-500/[0.08] blur-3xl" />
-                <div className="animate-ambient-indigo absolute top-28 -right-12 w-60 h-60 rounded-full bg-indigo-500/[0.11] blur-3xl" />
+                <div className="animate-ambient-blue absolute top-6 left-4 w-56 h-56 rounded-full bg-sky-500/15 blur-3xl" />
+                <div className="animate-ambient-indigo absolute bottom-10 right-4 w-64 h-64 rounded-full bg-indigo-500/20 blur-3xl" />
 
-                {/* Subtle Twinkling Stars */}
-                <span className="animate-star-slow absolute top-7 left-10 w-1 h-1 rounded-full bg-sky-200/70" />
-                <span className="animate-star-slower absolute top-16 right-16 w-1.5 h-1.5 rounded-full bg-indigo-200/60" />
-                <span className="animate-star-slow absolute top-36 left-1/3 w-1 h-1 rounded-full bg-white/60" />
-                <span className="animate-star-slower absolute top-52 right-10 w-1 h-1 rounded-full bg-sky-300/60" />
+                {/* Twinkling Stars */}
+                <span className="animate-star-slow absolute top-10 left-8 w-1.5 h-1.5 rounded-full bg-sky-200/80 shadow-[0_0_6px_rgba(186,230,253,0.8)]" />
+                <span className="animate-star-slower absolute top-24 left-1/3 w-1 h-1 rounded-full bg-indigo-200/80" />
+                <span className="animate-star-slow absolute top-44 right-12 w-1.5 h-1.5 rounded-full bg-sky-100/80" />
+                <span className="animate-star-slower absolute bottom-24 left-12 w-1.5 h-1.5 rounded-full bg-indigo-300/75" />
+                <span className="animate-star-slow absolute bottom-14 right-1/3 w-1 h-1 rounded-full bg-white/75" />
 
-                {/* Gentle Floating Planet with Orbit Ring */}
+                {/* Floating Ringed Planet */}
                 <svg
-                  viewBox="0 0 110 90"
-                  className="animate-planet absolute top-10 right-3 w-20 h-16 opacity-35"
+                  viewBox="0 0 120 100"
+                  className="animate-planet absolute top-12 right-4 w-24 h-20 opacity-65"
                   fill="none"
                 >
+                  <circle cx="60" cy="50" r="19" fill="url(#planetGrad)" />
                   <circle
-                    cx="55"
-                    cy="45"
-                    r="18"
-                    fill="url(#planetGrad)"
+                    cx="54"
+                    cy="44"
+                    r="5"
+                    fill="rgba(224, 242, 254, 0.25)"
                   />
                   <ellipse
-                    cx="55"
-                    cy="45"
-                    rx="34"
-                    ry="9"
-                    transform="rotate(-18 55 45)"
-                    stroke="rgba(165, 180, 252, 0.45)"
-                    strokeWidth="1.2"
+                    cx="60"
+                    cy="50"
+                    rx="38"
+                    ry="10"
+                    transform="rotate(-20 60 50)"
+                    stroke="rgba(165, 180, 252, 0.75)"
+                    strokeWidth="1.6"
                   />
                   <defs>
                     <linearGradient
                       id="planetGrad"
-                      x1="37"
-                      y1="27"
-                      x2="73"
-                      y2="63"
+                      x1="41"
+                      y1="31"
+                      x2="79"
+                      y2="69"
                       gradientUnits="userSpaceOnUse"
                     >
-                      <stop stopColor="#818CF8" stopOpacity="0.7" />
-                      <stop offset="1" stopColor="#38BDF8" stopOpacity="0.45" />
+                      <stop stopColor="#818CF8" stopOpacity="0.95" />
+                      <stop offset="1" stopColor="#38BDF8" stopOpacity="0.75" />
                     </linearGradient>
                   </defs>
                 </svg>
 
-                {/* Slow Drifting Satellite */}
+                {/* Drifting Satellite */}
                 <svg
-                  viewBox="0 0 120 70"
-                  className="animate-satellite absolute top-40 left-3 w-24 h-14 opacity-35"
+                  viewBox="0 0 130 80"
+                  className="animate-satellite absolute bottom-16 left-4 w-28 h-16 opacity-65"
                   fill="none"
                 >
                   {/* Left Solar Panel */}
                   <rect
-                    x="12"
-                    y="26"
-                    width="24"
-                    height="13"
+                    x="10"
+                    y="31"
+                    width="26"
+                    height="14"
                     rx="2"
-                    stroke="rgba(125, 211, 252, 0.55)"
-                    strokeWidth="1.2"
-                    fill="rgba(56, 189, 248, 0.12)"
+                    stroke="rgba(125, 211, 252, 0.85)"
+                    strokeWidth="1.4"
+                    fill="rgba(56, 189, 248, 0.2)"
                   />
                   <line
-                    x1="20"
-                    y1="26"
-                    x2="20"
-                    y2="39"
-                    stroke="rgba(125, 211, 252, 0.35)"
+                    x1="19"
+                    y1="31"
+                    x2="19"
+                    y2="45"
+                    stroke="rgba(125, 211, 252, 0.55)"
                     strokeWidth="1"
                   />
                   <line
                     x1="28"
-                    y1="26"
+                    y1="31"
                     x2="28"
-                    y2="39"
-                    stroke="rgba(125, 211, 252, 0.35)"
+                    y2="45"
+                    stroke="rgba(125, 211, 252, 0.55)"
                     strokeWidth="1"
                   />
 
                   {/* Center Satellite Body */}
                   <rect
                     x="44"
-                    y="24"
-                    width="22"
-                    height="17"
-                    rx="3"
-                    stroke="rgba(199, 210, 254, 0.65)"
+                    y="28"
+                    width="24"
+                    height="20"
+                    rx="3.5"
+                    stroke="rgba(199, 210, 254, 0.9)"
+                    strokeWidth="1.5"
+                    fill="rgba(99, 102, 241, 0.3)"
+                  />
+                  <circle
+                    cx="56"
+                    cy="38"
+                    r="4.5"
+                    stroke="rgba(125, 211, 252, 0.85)"
                     strokeWidth="1.3"
-                    fill="rgba(99, 102, 241, 0.18)"
                   />
 
                   {/* Right Solar Panel */}
                   <rect
-                    x="74"
-                    y="26"
-                    width="24"
-                    height="13"
+                    x="76"
+                    y="31"
+                    width="26"
+                    height="14"
                     rx="2"
-                    stroke="rgba(125, 211, 252, 0.55)"
-                    strokeWidth="1.2"
-                    fill="rgba(56, 189, 248, 0.12)"
+                    stroke="rgba(125, 211, 252, 0.85)"
+                    strokeWidth="1.4"
+                    fill="rgba(56, 189, 248, 0.2)"
                   />
                   <line
-                    x1="82"
-                    y1="26"
-                    x2="82"
-                    y2="39"
-                    stroke="rgba(125, 211, 252, 0.35)"
+                    x1="85"
+                    y1="31"
+                    x2="85"
+                    y2="45"
+                    stroke="rgba(125, 211, 252, 0.55)"
                     strokeWidth="1"
                   />
                   <line
-                    x1="90"
-                    y1="26"
-                    x2="90"
-                    y2="39"
-                    stroke="rgba(125, 211, 252, 0.35)"
+                    x1="94"
+                    y1="31"
+                    x2="94"
+                    y2="45"
+                    stroke="rgba(125, 211, 252, 0.55)"
                     strokeWidth="1"
                   />
 
                   {/* Antenna */}
                   <line
-                    x1="55"
-                    y1="24"
-                    x2="55"
-                    y2="13"
-                    stroke="rgba(165, 180, 252, 0.6)"
-                    strokeWidth="1.2"
+                    x1="56"
+                    y1="28"
+                    x2="56"
+                    y2="15"
+                    stroke="rgba(165, 180, 252, 0.85)"
+                    strokeWidth="1.4"
                   />
                   <circle
-                    cx="55"
-                    cy="11"
-                    r="2"
-                    fill="rgba(125, 211, 252, 0.75)"
+                    cx="56"
+                    cy="13"
+                    r="2.5"
+                    fill="rgba(125, 211, 252, 0.95)"
                   />
                 </svg>
               </div>
@@ -480,7 +489,7 @@ export default function App() {
               </div>
 
               {messages.length === 0 && status === "chatting" && (
-                <div className="relative z-10 text-center text-xs text-slate-400/80 mt-12">
+                <div className="relative z-10 text-center text-xs text-slate-300/80 mt-12">
                   প্রথম মেসেজটা পাঠিয়ে চ্যাট শুরু করো!
                 </div>
               )}
@@ -506,4 +515,67 @@ export default function App() {
 
               {status === "left" && (
                 <div className="relative z-10 flex flex-col items-center justify-center py-6 space-y-3 animate-msg-pop">
-                  <span className="text-xs bg-rose-500/10 text-rose-300 px-3.5
+                  <span className="text-xs bg-rose-500/10 text-rose-300 px-3.5 py-1.5 rounded-full border border-rose-400/20 font-medium">
+                    অপর পাশের ব্যক্তি চ্যাট ছেড়ে চলে গেছে।
+                  </span>
+                  <button
+                    onClick={startChat}
+                    className="px-5 py-2 bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-400 hover:from-indigo-400 hover:via-sky-400 hover:to-emerald-300 text-slate-950 text-xs font-bold rounded-xl shadow-md transition cursor-pointer flex items-center gap-1.5"
+                  >
+                    <SkipForward className="w-3.5 h-3.5" />
+                    নতুন কারো সাথে চ্যাট করো
+                  </button>
+                </div>
+              )}
+
+              <div ref={messagesEndRef} />
+            </div>
+
+            <div className="relative z-20 p-3 bg-slate-900/90 border-t border-white/10 space-y-2">
+              <form onSubmit={sendMessage} className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={startChat}
+                  title="নতুন পার্টনার"
+                  className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition cursor-pointer shrink-0"
+                >
+                  <SkipForward className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={leaveChat}
+                  title="চ্যাট বন্ধ করো"
+                  className="p-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/20 text-rose-300 transition cursor-pointer shrink-0"
+                >
+                  <Square className="w-4 h-4 fill-current" />
+                </button>
+
+                <input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  disabled={status === "left"}
+                  placeholder={
+                    status === "left" ? "চ্যাট শেষ হয়েছে" : "মেসেজ লেখো..."
+                  }
+                  className="flex-1 bg-slate-950/70 border border-indigo-400/15 text-slate-100 placeholder:text-slate-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-sky-400/50 disabled:opacity-60 transition"
+                />
+
+                <button
+                  type="submit"
+                  disabled={status === "left" || !input.trim()}
+                  className="p-2.5 rounded-xl bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-400 hover:from-indigo-400 hover:via-sky-400 hover:to-emerald-300 disabled:from-slate-700 disabled:to-slate-700 disabled:text-slate-400 text-slate-950 transition cursor-pointer shrink-0 shadow-md"
+                >
+                  <Send className="w-4 h-4 stroke-[2.2]" />
+                </button>
+              </form>
+            </div>
+          </>
+        )}
+      </div>
+
+      <p className="relative z-10 text-[11px] text-slate-500 mt-3 text-center">
+        Cumillar Adda • Made for Cumilla
+      </p>
+    </div>
+  );
+}
