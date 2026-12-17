@@ -8,6 +8,7 @@ app.use(cors());
 
 const server = http.createServer(app);
 const io = new Server(server, {
+  maxHttpBufferSize: 2 * 1024 * 1024,
   cors: {
     origin: "*",
     methods: ["GET", "POST"],
@@ -52,10 +53,16 @@ io.on("connection", (socket) => {
     }
   });
 
-  socket.on("send_message", ({ roomId, id, message, replyTo }) => {
+  socket.on("send_message", ({ roomId, id, message, image, replyTo }) => {
+    if (!roomId) return;
+    if (image && typeof image === "string" && image.length > 1_500_000) {
+      return;
+    }
+
     socket.to(roomId).emit("receive_message", {
       id: id || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      text: message,
+      text: typeof message === "string" ? message : "",
+      image: typeof image === "string" ? image : null,
       sender: "stranger",
       replyTo: replyTo || null,
     });

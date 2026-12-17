@@ -12,6 +12,7 @@ import {
   Reply,
   X,
   SmilePlus,
+  ImagePlus,
 } from "lucide-react";
 
 const SOCKET_URL =
@@ -51,6 +52,46 @@ const REACTIONS = [
 const createMsgId = () =>
   `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
+// Compress gallery image to keep temporary socket transfer fast & lightweight
+const compressImageToDataUrl = (file) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("File read failed"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Image load failed"));
+      img.onload = () => {
+        const maxSide = 960;
+        let { width, height } = img;
+        if (width > maxSide || height > maxSide) {
+          if (width > height) {
+            height = Math.round((height * maxSide) / width);
+            width = maxSide;
+          } else {
+            width = Math.round((width * maxSide) / height);
+            height = maxSide;
+          }
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+
+        let quality = 0.78;
+        let dataUrl = canvas.toDataURL("image/jpeg", quality);
+        while (dataUrl.length > 1_100_000 && quality > 0.35) {
+          quality -= 0.1;
+          dataUrl = canvas.toDataURL("image/jpeg", quality);
+        }
+        resolve(dataUrl);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
 export default function App() {
   const [status, setStatus] = useState("idle");
   const [area, setArea] = useState("যেকোনো এলাকা");
@@ -62,9 +103,12 @@ export default function App() {
   const [replyTo, setReplyTo] = useState(null);
   const [openPickerId, setOpenPickerId] = useState(null);
   const [scrollOffset, setScrollOffset] = useState(0);
+  const [pendingImage, setPendingImage] = useState(null);
+  const [imageError, setImageError] = useState("");
 
   const messagesEndRef = useRef(null);
   const chatScrollRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     socket.on("online_count", (count) => {
@@ -81,6 +125,8 @@ export default function App() {
       setMessages([]);
       setReplyTo(null);
       setOpenPickerId(null);
+      setPendingImage(null);
+      setImageError("");
       setScrollOffset(0);
       setStatus("chatting");
     });
@@ -88,7 +134,8 @@ export default function App() {
     socket.on("receive_message", (msg) => {
       const normalized = {
         id: msg.id || createMsgId(),
-        text: msg.text,
+        text: msg.text || "",
+        image: msg.image || null,
         sender: msg.sender || "stranger",
         replyTo: msg.replyTo || null,
         reactions: msg.reactions || {},
@@ -124,6 +171,7 @@ export default function App() {
       setStatus("left");
       setRoomId(null);
       setOpenPickerId(null);
+      setPendingImage(null);
     });
 
     return () => {
@@ -144,12 +192,18 @@ export default function App() {
     setScrollOffset(e.currentTarget.scrollTop);
   };
 
-  const startChat = () => {
-    if (roomId) socket.emit("leave_room", roomId);
+  const resetChatState = () => {
     setMessages([]);
     setReplyTo(null);
     setOpenPickerId(null);
+    setPendingImage(null);
+    setImageError("");
     setScrollOffset(0);
+  };
+
+  const startChat = () => {
+    if (roomId) socket.emit("leave_room", roomId);
+    resetChatState();
     setStatus("waiting");
     socket.emit("find_partner", { area });
   };
@@ -158,28 +212,49 @@ export default function App() {
     if (roomId) socket.emit("leave_room", roomId);
     setRoomId(null);
     setStatus("idle");
-    setMessages([]);
-    setReplyTo(null);
-    setOpenPickerId(null);
-    setScrollOffset(0);
+    resetChatState();
+  };
+
+  const handleFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setImageError("");
+    if (!file.type.startsWith("image/")) {
+      setImageError("শুধু ছবি ফাইল সিলেক্ট করো।");
+      return;
+    }
+
+    try {
+      const compressedDataUrl = await compressImageToDataUrl(file);
+      if (compressedDataUrl.length > 1_350_000) {
+        setImageError("ছবিটি একটু বড়, অন্য কোনো ছবি চেষ্টা করো।");
+        return;
+      }
+      setPendingImage(compressedDataUrl);
+    } catch {
+      setImageError("ছবিটি প্রসেস করা যায়নি।");
+    }
   };
 
   const sendMessage = (e) => {
     e.preventDefault();
-    if (!input.trim() || !roomId) return;
+    if ((!input.trim() && !pendingImage) || !roomId) return;
 
     const id = createMsgId();
     const replyPayload = replyTo
       ? {
           id: replyTo.id,
-          text: replyTo.text,
+          text: replyTo.text || (replyTo.image ? "📷 টেম্পোরারি ছবি" : ""),
           sender: replyTo.sender,
         }
       : null;
 
     const msgData = {
       id,
-      text: input,
+      text: input.trim(),
+      image: pendingImage || null,
       sender: "me",
       replyTo: replyPayload,
       reactions: {},
@@ -188,12 +263,15 @@ export default function App() {
     socket.emit("send_message", {
       roomId,
       id,
-      message: input,
+      message: msgData.text,
+      image: msgData.image,
       replyTo: replyPayload,
     });
 
     setMessages((prev) => [...prev, msgData]);
     setInput("");
+    setPendingImage(null);
+    setImageError("");
     setReplyTo(null);
     setOpenPickerId(null);
   };
@@ -487,7 +565,7 @@ export default function App() {
               onClick={() => setOpenPickerId(null)}
               className="relative flex-1 p-4 overflow-y-auto bg-gradient-to-b from-[#081129] via-[#060c1d] to-[#081024] space-y-4"
             >
-              {/* Scroll-Responsive Space Layer (moves smoothly as you scroll down) */}
+              {/* Scroll-Responsive Space Layer */}
               <div
                 className="pointer-events-none sticky top-0 h-0 overflow-visible z-0 transition-transform duration-150 ease-out"
                 style={{
@@ -529,7 +607,6 @@ export default function App() {
                 <span className="animate-star-slower absolute top-64 left-12 w-1.5 h-1.5 rounded-full bg-indigo-300/80" />
                 <span className="animate-star-slow absolute top-72 right-1/3 w-1 h-1 rounded-full bg-sky-200/80" />
 
-                {/* Crescent Moon */}
                 <svg
                   viewBox="0 0 80 80"
                   className="animate-moon absolute top-5 right-4 w-12 h-12 opacity-65"
@@ -554,7 +631,6 @@ export default function App() {
                   </defs>
                 </svg>
 
-                {/* Ringed Planet */}
                 <svg
                   viewBox="0 0 120 100"
                   className="animate-planet absolute top-28 right-3 w-20 h-16 opacity-60"
@@ -585,7 +661,6 @@ export default function App() {
                   </defs>
                 </svg>
 
-                {/* Satellite */}
                 <svg
                   viewBox="0 0 130 80"
                   className="animate-satellite absolute top-56 left-3 w-28 h-16 opacity-65"
@@ -677,10 +752,13 @@ export default function App() {
                 </svg>
               </div>
 
-              <div className="relative z-10 text-center my-2">
-                <span className="text-[11px] bg-indigo-500/15 text-sky-300 px-3 py-1 rounded-full border border-indigo-400/25 backdrop-blur-sm">
+              <div className="relative z-10 text-center my-2 space-y-1">
+                <span className="inline-block text-[11px] bg-indigo-500/15 text-sky-300 px-3 py-1 rounded-full border border-indigo-400/25 backdrop-blur-sm">
                   তুমি এখন {partnerArea}-এর একজনের সাথে যুক্ত আছো
                 </span>
+                <p className="text-[10px] text-slate-400/80">
+                  ছবিগুলো শুধু এই সেশনেই থাকবে—চ্যাট ছাড়লে মুছে যাবে
+                </p>
               </div>
 
               {messages.length === 0 && status === "chatting" && (
@@ -740,7 +818,7 @@ export default function App() {
                     >
                       {/* Message Bubble */}
                       <div
-                        className={`px-4 py-2.5 rounded-2xl text-sm shadow-md ${
+                        className={`px-3.5 py-2.5 rounded-2xl text-sm shadow-md ${
                           isMe
                             ? "bg-gradient-to-br from-emerald-500 to-teal-500 text-slate-950 font-medium rounded-br-sm shadow-emerald-950/40"
                             : "bg-slate-800/85 backdrop-blur-md text-slate-100 border border-indigo-300/20 rounded-bl-sm shadow-indigo-950/30"
@@ -764,7 +842,20 @@ export default function App() {
                             </p>
                           </div>
                         )}
-                        <p className="leading-relaxed break-words">{m.text}</p>
+
+                        {m.image && (
+                          <div className="mb-1.5 overflow-hidden rounded-xl border border-black/15 bg-slate-950/40">
+                            <img
+                              src={m.image}
+                              alt="Temporary chat attachment"
+                              className="max-h-60 w-full object-contain rounded-xl select-none"
+                            />
+                          </div>
+                        )}
+
+                        {m.text && (
+                          <p className="leading-relaxed break-words">{m.text}</p>
+                        )}
                       </div>
 
                       {/* Quick Action Buttons (Reply & Reaction) */}
@@ -792,7 +883,7 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Displayed Reactions on Message Line */}
+                    {/* Displayed Reactions */}
                     {activeReactions.length > 0 && (
                       <div
                         className={`mt-1 flex flex-wrap items-center gap-1 ${
@@ -848,8 +939,39 @@ export default function App() {
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Reply Preview + Input Footer */}
+            {/* Reply Preview + Temporary Image Preview + Input Footer */}
             <div className="relative z-20 p-3 bg-slate-900/90 border-t border-white/10 space-y-2">
+              {imageError && (
+                <p className="text-[11px] text-rose-300 px-1">{imageError}</p>
+              )}
+
+              {pendingImage && status === "chatting" && (
+                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-sky-500/10 border border-sky-400/25">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <img
+                      src={pendingImage}
+                      alt="Selected preview"
+                      className="w-11 h-11 rounded-lg object-cover border border-white/15 shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-sky-300 truncate">
+                        টেম্পোরারি ছবি সিলেক্ট করা হয়েছে
+                      </p>
+                      <p className="text-[10px] text-slate-400 truncate">
+                        চ্যাট ছাড়লে বা রিলোড করলে মুছে যাবে
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPendingImage(null)}
+                    className="p-1 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer shrink-0"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+
               {replyTo && status === "chatting" && (
                 <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-indigo-500/10 border border-indigo-400/25 text-xs">
                   <div className="min-w-0">
@@ -872,6 +994,14 @@ export default function App() {
               )}
 
               <form onSubmit={sendMessage} className="flex items-center gap-2">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+
                 <button
                   type="button"
                   onClick={startChat}
@@ -888,6 +1018,15 @@ export default function App() {
                 >
                   <Square className="w-4 h-4 fill-current" />
                 </button>
+                <button
+                  type="button"
+                  disabled={status === "left"}
+                  onClick={() => fileInputRef.current?.click()}
+                  title="গ্যালারি থেকে টেম্পোরারি ছবি পাঠাও"
+                  className="p-2.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 disabled:opacity-40 border border-indigo-400/25 text-sky-300 transition cursor-pointer shrink-0"
+                >
+                  <ImagePlus className="w-4 h-4" />
+                </button>
 
                 <input
                   value={input}
@@ -896,16 +1035,18 @@ export default function App() {
                   placeholder={
                     status === "left"
                       ? "চ্যাট শেষ হয়েছে"
+                      : pendingImage
+                      ? "ক্যাপশন লেখো (ঐচ্ছিক)..."
                       : replyTo
                       ? "রিপ্লাই লেখো..."
                       : "মেসেজ লেখো..."
                   }
-                  className="flex-1 bg-slate-950/70 border border-indigo-400/15 text-slate-100 placeholder:text-slate-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-sky-400/50 disabled:opacity-60 transition"
+                  className="flex-1 min-w-0 bg-slate-950/70 border border-indigo-400/15 text-slate-100 placeholder:text-slate-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-sky-400/50 disabled:opacity-60 transition"
                 />
 
                 <button
                   type="submit"
-                  disabled={status === "left" || !input.trim()}
+                  disabled={status === "left" || (!input.trim() && !pendingImage)}
                   className="p-2.5 rounded-xl bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-400 hover:from-indigo-400 hover:via-sky-400 hover:to-emerald-300 disabled:from-slate-700 disabled:to-slate-700 disabled:text-slate-400 text-slate-950 transition cursor-pointer shrink-0 shadow-md"
                 >
                   <Send className="w-4 h-4 stroke-[2.2]" />
