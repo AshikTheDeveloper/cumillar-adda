@@ -17,16 +17,16 @@ const socket = io(SOCKET_URL);
 
 const CUMILLA_AREAS = [
   "যেকোনো এলাকা",
-  "কান্দিরপাড় / কোতোয়ালি",
+  "কান্দিরপাড় / কোতোয়ালি",
   "টমছমব্রিজ",
   "চৌদ্দগ্রাম",
   "লাকসাম",
   "দাউদকান্দি",
-  "বুড়িচং",
+  "বুড়িচং",
   "দেবিদ্বার",
   "মুরাদনগর",
   "চান্দিনা",
-  "বরুড়া",
+  "বরুড়া",
   "নাঙ্গলকোট",
   "মনোহরগঞ্জ",
   "মেঘনা",
@@ -43,9 +43,14 @@ export default function App() {
   const [roomId, setRoomId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
+  const [onlineCount, setOnlineCount] = useState(null);
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
+    socket.on("online_count", (count) => {
+      setOnlineCount(count);
+    });
+
     socket.on("waiting", () => {
       setStatus("waiting");
     });
@@ -67,6 +72,7 @@ export default function App() {
     });
 
     return () => {
+      socket.off("online_count");
       socket.off("waiting");
       socket.off("partner_found");
       socket.off("receive_message");
@@ -99,10 +105,6 @@ export default function App() {
     const msgData = {
       text: input,
       sender: "me",
-      time: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
     };
 
     socket.emit("send_message", { roomId, message: input });
@@ -122,9 +124,14 @@ export default function App() {
               <h1 className="text-base font-bold text-slate-800 leading-tight">
                 Cumillar Adda
               </h1>
-              <p className="text-xs text-slate-500 flex items-center gap-1">
+              <p className="text-xs text-slate-500 flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
                 Anonymous • কুমিল্লা
+                {typeof onlineCount === "number" && (
+                  <span className="text-emerald-700 font-medium">
+                    • {onlineCount} জন active
+                  </span>
+                )}
               </p>
             </div>
           </div>
@@ -145,11 +152,11 @@ export default function App() {
                 শুধু কুমিল্লার মানুষজনের জন্য
               </div>
               <h2 className="text-2xl font-bold text-slate-800 leading-snug">
-                পরিচয় গোপন রেখে <br />
+                পরিচয় গোপন রেখে <br />
                 <span className="text-teal-600">স্বাগতম Cumillar Adda-তে</span>
               </h2>
               <p className="text-sm text-slate-500 mt-3 leading-relaxed">
-                কোনো লগইন বা অ্যাকাউন্ট ছাড়াই কুমিল্লার অপরিচিত কারো সাথে ওয়ান-টু-ওয়ান চ্যাট করো।
+                কোনো লগইন বা অ্যাকাউন্ট ছাড়াই কুমিল্লার অপরিচিত কারো সাথে ওয়ান-টু-ওয়ান চ্যাট করো।
               </p>
             </div>
 
@@ -184,7 +191,7 @@ export default function App() {
             <div className="flex items-start gap-2.5 bg-emerald-50/60 p-3.5 rounded-2xl border border-emerald-100 text-xs text-slate-600">
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
               <p>
-                শালীনতা বজায় রাখুন এবং কারো সাথে ব্যক্তিগত তথ্য (নাম, ফোন নম্বর, ঠিকানা) শেয়ার করবেন না।
+                শালীনতা বজায় রাখুন এবং কারো সাথে ব্যক্তিগত তথ্য (নাম, ফোন নম্বর, ঠিকানা) শেয়ার করবেন না।
               </p>
             </div>
           </div>
@@ -202,7 +209,7 @@ export default function App() {
               কুমিল্লার কাউকে খোঁজা হচ্ছে...
             </h3>
             <p className="text-sm text-slate-500 mt-1.5 max-w-[240px]">
-              অন্য কেউ চ্যাটে এলেই সাথে সাথে তোমাদের কানেক্ট করে দেওয়া হবে।
+              অন্য কেউ চ্যাটে এলেই সাথে সাথে তোমাদের কানেক্ট করে দেওয়া হবে।
             </p>
             <button
               onClick={leaveChat}
@@ -224,7 +231,7 @@ export default function App() {
 
               {messages.length === 0 && status === "chatting" && (
                 <div className="text-center text-xs text-slate-400 mt-12">
-                  প্রথম মেসেজটা পাঠিয়ে চ্যাট শুরু করো!
+                  প্রথম মেসেজটা পাঠিয়ে চ্যাট শুরু করো!
                 </div>
               )}
 
@@ -243,13 +250,6 @@ export default function App() {
                     }`}
                   >
                     <p className="leading-relaxed break-words">{m.text}</p>
-                    <p
-                      className={`text-[10px] mt-1 text-right ${
-                        m.sender === "me" ? "text-teal-100" : "text-slate-400"
-                      }`}
-                    >
-                      {m.time}
-                    </p>
                   </div>
                 </div>
               ))}
@@ -257,7 +257,7 @@ export default function App() {
               {status === "left" && (
                 <div className="flex flex-col items-center justify-center py-6 space-y-3">
                   <span className="text-xs bg-rose-50 text-rose-600 px-3.5 py-1.5 rounded-full border border-rose-100 font-medium">
-                    অপর পাশের ব্যক্তি চ্যাট ছেড়ে চলে গেছে।
+                    অপর পাশের ব্যক্তি চ্যাট ছেড়ে চলে গেছে।
                   </span>
                   <button
                     onClick={startChat}
@@ -296,7 +296,7 @@ export default function App() {
                   onChange={(e) => setInput(e.target.value)}
                   disabled={status === "left"}
                   placeholder={
-                    status === "left" ? "চ্যাট শেষ হয়েছে" : "মেসেজ লেখো..."
+                    status === "left" ? "চ্যাট শেষ হয়েছে" : "মেসেজ লেখো..."
                   }
                   className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 disabled:opacity-60 transition"
                 />

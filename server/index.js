@@ -16,11 +16,17 @@ const io = new Server(server, {
 
 let waitingQueue = [];
 
+const emitOnlineCount = () => {
+  io.emit("online_count", io.engine.clientsCount);
+};
+
 app.get("/", (req, res) => {
   res.send("Cumillar Adda backend is running!");
 });
 
 io.on("connection", (socket) => {
+  emitOnlineCount();
+
   socket.on("find_partner", ({ area }) => {
     socket.area = area || "যেকোনো এলাকা";
     waitingQueue = waitingQueue.filter((user) => user.id !== socket.id);
@@ -50,10 +56,6 @@ io.on("connection", (socket) => {
     socket.to(roomId).emit("receive_message", {
       text: message,
       sender: "stranger",
-      time: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
     });
   });
 
@@ -69,6 +71,7 @@ io.on("connection", (socket) => {
         socket.to(room).emit("partner_left");
       }
     }
+    emitOnlineCount();
   });
 });
 
