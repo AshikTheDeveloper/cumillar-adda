@@ -114,7 +114,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#060b13] flex flex-col items-center justify-center p-3 sm:p-6 font-sans text-slate-100 overflow-hidden selection:bg-emerald-500/30 selection:text-emerald-200">
-      {/* Soft Ambient & Continuous Chatbox Animations */}
+      {/* Soothing & Slow Moving Animations */}
       <style>{`
         @keyframes softFloatSlow {
           0%, 100% {
@@ -132,21 +132,26 @@ export default function App() {
             transform: translate3d(-20px, 18px, 0px) scale(1.05);
           }
         }
-        @keyframes chatboxDrift {
+        @keyframes calmInnerDrift {
           0% {
-            transform: translate3d(0px, 0px, 0px) rotate(0deg);
-          }
-          25% {
-            transform: translate3d(5px, -7px, 0px) rotate(0.2deg);
+            transform: translate3d(-12px, -8px, 0px) scale(1);
           }
           50% {
-            transform: translate3d(0px, -11px, 0px) rotate(0deg);
-          }
-          75% {
-            transform: translate3d(-5px, -5px, 0px) rotate(-0.2deg);
+            transform: translate3d(16px, 14px, 0px) scale(1.08);
           }
           100% {
-            transform: translate3d(0px, 0px, 0px) rotate(0deg);
+            transform: translate3d(-12px, -8px, 0px) scale(1);
+          }
+        }
+        @keyframes calmInnerDriftAlt {
+          0% {
+            transform: translate3d(14px, 10px, 0px) scale(1.04);
+          }
+          50% {
+            transform: translate3d(-16px, -12px, 0px) scale(0.98);
+          }
+          100% {
+            transform: translate3d(14px, 10px, 0px) scale(1.04);
           }
         }
         @keyframes msgPopIn {
@@ -165,8 +170,12 @@ export default function App() {
         .animate-ambient-2 {
           animation: softFloatReverse 13s ease-in-out infinite;
         }
-        .animate-chatbox-drift {
-          animation: chatboxDrift 10s ease-in-out infinite;
+        .animate-inner-calm-1 {
+          animation: calmInnerDrift 14s ease-in-out infinite;
+          will-change: transform;
+        }
+        .animate-inner-calm-2 {
+          animation: calmInnerDriftAlt 16s ease-in-out infinite;
           will-change: transform;
         }
         .animate-msg-pop {
@@ -174,17 +183,17 @@ export default function App() {
         }
       `}</style>
 
-      {/* Subtle Background Glows */}
+      {/* Outer Subtle Background Glows */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="animate-ambient-1 absolute -top-24 -left-20 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl" />
         <div className="animate-ambient-2 absolute -bottom-24 -right-20 w-80 h-80 rounded-full bg-teal-400/10 blur-3xl" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(16,185,129,0.06),transparent_60%)]" />
       </div>
 
-      {/* Main Moving Chat Container */}
-      <div className="relative z-10 w-full max-w-md bg-slate-900/75 backdrop-blur-2xl rounded-3xl shadow-2xl shadow-emerald-950/60 border border-emerald-400/15 overflow-hidden flex flex-col h-[88vh] sm:h-[680px] animate-chatbox-drift">
+      {/* Main Chat Container */}
+      <div className="relative z-10 w-full max-w-md bg-slate-900/80 backdrop-blur-2xl rounded-3xl shadow-2xl shadow-emerald-950/60 border border-emerald-400/15 overflow-hidden flex flex-col h-[88vh] sm:h-[680px]">
         {/* Header */}
-        <header className="px-5 py-4 bg-slate-900/80 border-b border-white/10 flex items-center justify-between">
+        <header className="relative z-20 px-5 py-4 bg-slate-900/85 border-b border-white/10 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-400 flex items-center justify-center text-slate-950 shadow-lg shadow-emerald-500/20">
               <MessageCircle className="w-5 h-5 stroke-[2.2]" />
@@ -215,8 +224,13 @@ export default function App() {
 
         {/* Idle / Lobby Screen */}
         {status === "idle" && (
-          <div className="flex-1 flex flex-col justify-between p-6 overflow-y-auto animate-msg-pop">
-            <div className="text-center mt-3">
+          <div className="relative flex-1 flex flex-col justify-between p-6 overflow-y-auto animate-msg-pop">
+            <div className="pointer-events-none fixed inset-0 overflow-hidden">
+              <div className="animate-inner-calm-1 absolute top-10 -left-10 w-52 h-52 rounded-full bg-emerald-500/[0.06] blur-3xl" />
+              <div className="animate-inner-calm-2 absolute bottom-10 -right-10 w-56 h-56 rounded-full bg-teal-400/[0.06] blur-3xl" />
+            </div>
+
+            <div className="relative z-10 text-center mt-3">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-300 text-xs font-medium mb-4 border border-emerald-400/20">
                 <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
                 শুধু কুমিল্লার মানুষজনের জন্য
@@ -232,7 +246,7 @@ export default function App() {
               </p>
             </div>
 
-            <div className="space-y-4 my-6">
+            <div className="relative z-10 space-y-4 my-6">
               <div className="bg-slate-950/60 p-4 rounded-2xl border border-white/10">
                 <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5 mb-2">
                   <MapPin className="w-4 h-4 text-emerald-400" />
@@ -260,7 +274,7 @@ export default function App() {
               </button>
             </div>
 
-            <div className="flex items-start gap-2.5 bg-emerald-500/5 p-3.5 rounded-2xl border border-emerald-400/15 text-xs text-slate-400">
+            <div className="relative z-10 flex items-start gap-2.5 bg-emerald-500/5 p-3.5 rounded-2xl border border-emerald-400/15 text-xs text-slate-400">
               <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
               <p className="leading-relaxed">
                 শালীনতা বজায় রাখুন এবং কারো সাথে ব্যক্তিগত তথ্য (নাম, ফোন নম্বর, ঠিকানা) শেয়ার করবেন না।
@@ -271,40 +285,51 @@ export default function App() {
 
         {/* Waiting Screen */}
         {status === "waiting" && (
-          <div className="flex-1 flex flex-col items-center justify-center p-6 text-center animate-msg-pop">
-            <div className="relative mb-6">
+          <div className="relative flex-1 flex flex-col items-center justify-center p-6 text-center animate-msg-pop overflow-hidden">
+            <div className="pointer-events-none absolute inset-0 overflow-hidden">
+              <div className="animate-inner-calm-1 absolute top-12 left-8 w-48 h-48 rounded-full bg-emerald-500/[0.07] blur-3xl" />
+              <div className="animate-inner-calm-2 absolute bottom-12 right-8 w-52 h-52 rounded-full bg-teal-400/[0.07] blur-3xl" />
+            </div>
+
+            <div className="relative z-10 mb-6">
               <div className="w-20 h-20 rounded-full bg-emerald-400/20 animate-ping absolute inset-0" />
               <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 relative shadow-xl shadow-emerald-500/25">
                 <Users className="w-8 h-8 stroke-[2.2]" />
               </div>
             </div>
-            <h3 className="text-lg font-bold text-white">
+            <h3 className="relative z-10 text-lg font-bold text-white">
               কুমিল্লার কাউকে খোঁজা হচ্ছে...
             </h3>
-            <p className="text-sm text-slate-400 mt-1.5 max-w-[240px] leading-relaxed">
+            <p className="relative z-10 text-sm text-slate-400 mt-1.5 max-w-[240px] leading-relaxed">
               অন্য কেউ চ্যাটে এলেই সাথে সাথে তোমাদের কানেক্ট করে দেওয়া হবে।
             </p>
             <button
               onClick={leaveChat}
-              className="mt-8 px-6 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 text-sm font-medium transition cursor-pointer"
+              className="relative z-10 mt-8 px-6 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 text-sm font-medium transition cursor-pointer"
             >
               বাতিল করো
             </button>
           </div>
         )}
 
-        {/* Chatting / Left Screen */}
+        {/* Chatting / Left Screen with Soothing Moving Dark Environment */}
         {(status === "chatting" || status === "left") && (
           <>
-            <div className="flex-1 p-4 overflow-y-auto bg-slate-950/35 space-y-3">
-              <div className="text-center my-2">
+            <div className="relative flex-1 p-4 overflow-y-auto bg-[#070d17] space-y-3">
+              {/* Calm Moving Ambient Layers Inside Chatbox */}
+              <div className="pointer-events-none sticky top-0 h-0 overflow-visible z-0">
+                <div className="animate-inner-calm-1 absolute -top-6 -left-10 w-56 h-56 rounded-full bg-emerald-500/[0.07] blur-3xl" />
+                <div className="animate-inner-calm-2 absolute top-28 -right-12 w-60 h-60 rounded-full bg-teal-400/[0.06] blur-3xl" />
+              </div>
+
+              <div className="relative z-10 text-center my-2">
                 <span className="text-[11px] bg-emerald-500/10 text-emerald-300 px-3 py-1 rounded-full border border-emerald-400/20">
                   তুমি এখন {partnerArea}-এর একজনের সাথে যুক্ত আছো
                 </span>
               </div>
 
               {messages.length === 0 && status === "chatting" && (
-                <div className="text-center text-xs text-slate-500 mt-12">
+                <div className="relative z-10 text-center text-xs text-slate-400/80 mt-12">
                   প্রথম মেসেজটা পাঠিয়ে চ্যাট শুরু করো!
                 </div>
               )}
@@ -312,7 +337,7 @@ export default function App() {
               {messages.map((m, i) => (
                 <div
                   key={i}
-                  className={`flex animate-msg-pop ${
+                  className={`relative z-10 flex animate-msg-pop ${
                     m.sender === "me" ? "justify-end" : "justify-start"
                   }`}
                 >
@@ -320,7 +345,7 @@ export default function App() {
                     className={`max-w-[78%] px-4 py-2.5 rounded-2xl text-sm shadow-md ${
                       m.sender === "me"
                         ? "bg-gradient-to-br from-emerald-500 to-teal-500 text-slate-950 font-medium rounded-br-sm shadow-emerald-950/40"
-                        : "bg-slate-800/90 text-slate-100 border border-white/10 rounded-bl-sm"
+                        : "bg-slate-800/85 backdrop-blur-sm text-slate-100 border border-white/10 rounded-bl-sm"
                     }`}
                   >
                     <p className="leading-relaxed break-words">{m.text}</p>
@@ -329,7 +354,7 @@ export default function App() {
               ))}
 
               {status === "left" && (
-                <div className="flex flex-col items-center justify-center py-6 space-y-3 animate-msg-pop">
+                <div className="relative z-10 flex flex-col items-center justify-center py-6 space-y-3 animate-msg-pop">
                   <span className="text-xs bg-rose-500/10 text-rose-300 px-3.5 py-1.5 rounded-full border border-rose-400/20 font-medium">
                     অপর পাশের ব্যক্তি চ্যাট ছেড়ে চলে গেছে।
                   </span>
@@ -346,7 +371,7 @@ export default function App() {
               <div ref={messagesEndRef} />
             </div>
 
-            <div className="p-3 bg-slate-900/85 border-t border-white/10 space-y-2">
+            <div className="relative z-20 p-3 bg-slate-900/90 border-t border-white/10 space-y-2">
               <form onSubmit={sendMessage} className="flex items-center gap-2">
                 <button
                   type="button"
