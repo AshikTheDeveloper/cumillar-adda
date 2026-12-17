@@ -9,6 +9,9 @@ import {
   MessageCircle,
   Users,
   Sparkles,
+  Reply,
+  X,
+  SmilePlus,
 } from "lucide-react";
 
 const SOCKET_URL =
@@ -36,6 +39,18 @@ const CUMILLA_AREAS = [
   "লালমাই",
 ];
 
+const REACTIONS = [
+  { key: "angry", emoji: "😡", label: "Angry" },
+  { key: "cry", emoji: "😢", label: "Cry" },
+  { key: "love", emoji: "❤️", label: "Love" },
+  { key: "care", emoji: "🥰", label: "Care" },
+  { key: "like", emoji: "👍", label: "Like" },
+  { key: "juta", emoji: "👞", label: "Juta" },
+];
+
+const createMsgId = () =>
+  `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
 export default function App() {
   const [status, setStatus] = useState("idle");
   const [area, setArea] = useState("যেকোনো এলাকা");
@@ -44,7 +59,12 @@ export default function App() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [onlineCount, setOnlineCount] = useState(null);
+  const [replyTo, setReplyTo] = useState(null);
+  const [openPickerId, setOpenPickerId] = useState(null);
+  const [scrollOffset, setScrollOffset] = useState(0);
+
   const messagesEndRef = useRef(null);
+  const chatScrollRef = useRef(null);
 
   useEffect(() => {
     socket.on("online_count", (count) => {
@@ -59,16 +79,51 @@ export default function App() {
       setRoomId(roomId);
       setPartnerArea(partnerArea);
       setMessages([]);
+      setReplyTo(null);
+      setOpenPickerId(null);
+      setScrollOffset(0);
       setStatus("chatting");
     });
 
     socket.on("receive_message", (msg) => {
-      setMessages((prev) => [...prev, msg]);
+      const normalized = {
+        id: msg.id || createMsgId(),
+        text: msg.text,
+        sender: msg.sender || "stranger",
+        replyTo: msg.replyTo || null,
+        reactions: msg.reactions || {},
+      };
+      setMessages((prev) => [...prev, normalized]);
+    });
+
+    socket.on("receive_reaction", ({ messageId, reactionKey, fromSender }) => {
+      if (!messageId || !reactionKey) return;
+      const actor = fromSender || "stranger";
+      setMessages((prev) =>
+        prev.map((m) => {
+          if (m.id !== messageId) return m;
+          const current = m.reactions || {};
+          const users = new Set(current[reactionKey] || []);
+          if (users.has(actor)) {
+            users.delete(actor);
+          } else {
+            users.add(actor);
+          }
+          const updated = { ...current };
+          if (users.size === 0) {
+            delete updated[reactionKey];
+          } else {
+            updated[reactionKey] = Array.from(users);
+          }
+          return { ...m, reactions: updated };
+        })
+      );
     });
 
     socket.on("partner_left", () => {
       setStatus("left");
       setRoomId(null);
+      setOpenPickerId(null);
     });
 
     return () => {
@@ -76,6 +131,7 @@ export default function App() {
       socket.off("waiting");
       socket.off("partner_found");
       socket.off("receive_message");
+      socket.off("receive_reaction");
       socket.off("partner_left");
     };
   }, []);
@@ -84,9 +140,16 @@ export default function App() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  const handleChatScroll = (e) => {
+    setScrollOffset(e.currentTarget.scrollTop);
+  };
+
   const startChat = () => {
     if (roomId) socket.emit("leave_room", roomId);
     setMessages([]);
+    setReplyTo(null);
+    setOpenPickerId(null);
+    setScrollOffset(0);
     setStatus("waiting");
     socket.emit("find_partner", { area });
   };
@@ -96,25 +159,78 @@ export default function App() {
     setRoomId(null);
     setStatus("idle");
     setMessages([]);
+    setReplyTo(null);
+    setOpenPickerId(null);
+    setScrollOffset(0);
   };
 
   const sendMessage = (e) => {
     e.preventDefault();
     if (!input.trim() || !roomId) return;
 
+    const id = createMsgId();
+    const replyPayload = replyTo
+      ? {
+          id: replyTo.id,
+          text: replyTo.text,
+          sender: replyTo.sender,
+        }
+      : null;
+
     const msgData = {
+      id,
       text: input,
       sender: "me",
+      replyTo: replyPayload,
+      reactions: {},
     };
 
-    socket.emit("send_message", { roomId, message: input });
+    socket.emit("send_message", {
+      roomId,
+      id,
+      message: input,
+      replyTo: replyPayload,
+    });
+
     setMessages((prev) => [...prev, msgData]);
     setInput("");
+    setReplyTo(null);
+    setOpenPickerId(null);
+  };
+
+  const toggleReaction = (messageId, reactionKey) => {
+    setMessages((prev) =>
+      prev.map((m) => {
+        if (m.id !== messageId) return m;
+        const current = m.reactions || {};
+        const users = new Set(current[reactionKey] || []);
+        if (users.has("me")) {
+          users.delete("me");
+        } else {
+          users.add("me");
+        }
+        const updated = { ...current };
+        if (users.size === 0) {
+          delete updated[reactionKey];
+        } else {
+          updated[reactionKey] = Array.from(users);
+        }
+        return { ...m, reactions: updated };
+      })
+    );
+
+    if (roomId) {
+      socket.emit("send_reaction", {
+        roomId,
+        messageId,
+        reactionKey,
+      });
+    }
+    setOpenPickerId(null);
   };
 
   return (
     <div className="relative min-h-screen bg-[#050915] flex flex-col items-center justify-center p-3 sm:p-6 font-sans text-slate-100 overflow-hidden selection:bg-indigo-500/30 selection:text-sky-200">
-      {/* Unique Cosmic Night, Crescent & Space Animations */}
       <style>{`
         @keyframes softFloatSlow {
           0%, 100% {
@@ -229,7 +345,7 @@ export default function App() {
         }
       `}</style>
 
-      {/* Outer Night Sky Glows (Blue + Indigo) */}
+      {/* Outer Night Sky Glows */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="animate-ambient-blue absolute -top-24 -left-20 w-80 h-80 rounded-full bg-sky-500/15 blur-3xl" />
         <div className="animate-ambient-indigo absolute -bottom-24 -right-20 w-80 h-80 rounded-full bg-indigo-500/20 blur-3xl" />
@@ -362,20 +478,31 @@ export default function App() {
           </div>
         )}
 
-        {/* Chatting / Left Screen with Unique Cosmic Night Aesthetic */}
+        {/* Chatting / Left Screen */}
         {(status === "chatting" || status === "left") && (
           <>
-            <div className="relative flex-1 p-4 overflow-y-auto bg-gradient-to-b from-[#081129] via-[#060c1d] to-[#081024] space-y-3">
-              {/* Unique Cosmic Layer (Crescent Moon, Constellation, Planet, Satellite & Shooting Star) */}
-              <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
-                {/* Soft Blue & Indigo Nebula Glows */}
-                <div className="animate-ambient-blue absolute top-6 left-4 w-56 h-56 rounded-full bg-sky-500/15 blur-3xl" />
-                <div className="animate-ambient-indigo absolute bottom-10 right-4 w-64 h-64 rounded-full bg-indigo-500/20 blur-3xl" />
+            <div
+              ref={chatScrollRef}
+              onScroll={handleChatScroll}
+              onClick={() => setOpenPickerId(null)}
+              className="relative flex-1 p-4 overflow-y-auto bg-gradient-to-b from-[#081129] via-[#060c1d] to-[#081024] space-y-4"
+            >
+              {/* Scroll-Responsive Space Layer (moves smoothly as you scroll down) */}
+              <div
+                className="pointer-events-none sticky top-0 h-0 overflow-visible z-0 transition-transform duration-150 ease-out"
+                style={{
+                  transform: `translate3d(0px, ${Math.min(
+                    scrollOffset * 0.45,
+                    220
+                  )}px, 0px)`,
+                }}
+              >
+                <div className="animate-ambient-blue absolute -top-4 left-2 w-56 h-56 rounded-full bg-sky-500/15 blur-3xl" />
+                <div className="animate-ambient-indigo absolute top-28 right-2 w-60 h-60 rounded-full bg-indigo-500/20 blur-3xl" />
 
-                {/* Subtle Constellation Lines */}
                 <svg
                   viewBox="0 0 360 420"
-                  className="absolute inset-0 w-full h-full opacity-30"
+                  className="absolute top-0 left-0 w-full h-[380px] opacity-30"
                   fill="none"
                 >
                   <polyline
@@ -385,29 +512,27 @@ export default function App() {
                     strokeDasharray="2 3"
                   />
                   <polyline
-                    points="85,295 148,268 196,315"
+                    points="75,250 138,225 186,270"
                     stroke="rgba(125, 211, 252, 0.3)"
                     strokeWidth="0.9"
                     strokeDasharray="2 3"
                   />
                 </svg>
 
-                {/* Soft Shooting Star */}
-                <div className="animate-shooting-star absolute top-14 left-12">
+                <div className="animate-shooting-star absolute top-12 left-12">
                   <div className="w-14 h-[1.5px] bg-gradient-to-r from-transparent via-sky-200 to-white rotate-[30deg] rounded-full shadow-[0_0_8px_rgba(186,230,253,0.9)]" />
                 </div>
 
-                {/* Twinkling Stars */}
-                <span className="animate-star-slow absolute top-16 left-9 w-1.5 h-1.5 rounded-full bg-sky-200/85 shadow-[0_0_6px_rgba(186,230,253,0.85)]" />
+                <span className="animate-star-slow absolute top-14 left-9 w-1.5 h-1.5 rounded-full bg-sky-200/85 shadow-[0_0_6px_rgba(186,230,253,0.85)]" />
                 <span className="animate-star-slower absolute top-20 left-36 w-1 h-1 rounded-full bg-indigo-200/85" />
-                <span className="animate-star-slow absolute top-36 left-24 w-1.5 h-1.5 rounded-full bg-white/80" />
-                <span className="animate-star-slower absolute bottom-28 left-12 w-1.5 h-1.5 rounded-full bg-indigo-300/80" />
-                <span className="animate-star-slow absolute bottom-16 right-1/3 w-1 h-1 rounded-full bg-sky-200/80" />
+                <span className="animate-star-slow absolute top-40 left-24 w-1.5 h-1.5 rounded-full bg-white/80" />
+                <span className="animate-star-slower absolute top-64 left-12 w-1.5 h-1.5 rounded-full bg-indigo-300/80" />
+                <span className="animate-star-slow absolute top-72 right-1/3 w-1 h-1 rounded-full bg-sky-200/80" />
 
-                {/* Gentle Floating Crescent Moon */}
+                {/* Crescent Moon */}
                 <svg
                   viewBox="0 0 80 80"
-                  className="animate-moon absolute top-6 right-5 w-12 h-12 opacity-65"
+                  className="animate-moon absolute top-5 right-4 w-12 h-12 opacity-65"
                   fill="none"
                 >
                   <path
@@ -429,7 +554,7 @@ export default function App() {
                   </defs>
                 </svg>
 
-                {/* Floating Ringed Planet */}
+                {/* Ringed Planet */}
                 <svg
                   viewBox="0 0 120 100"
                   className="animate-planet absolute top-28 right-3 w-20 h-16 opacity-60"
@@ -460,10 +585,10 @@ export default function App() {
                   </defs>
                 </svg>
 
-                {/* Drifting Satellite */}
+                {/* Satellite */}
                 <svg
                   viewBox="0 0 130 80"
-                  className="animate-satellite absolute bottom-14 left-4 w-28 h-16 opacity-65"
+                  className="animate-satellite absolute top-56 left-3 w-28 h-16 opacity-65"
                   fill="none"
                 >
                   <rect
@@ -564,24 +689,146 @@ export default function App() {
                 </div>
               )}
 
-              {messages.map((m, i) => (
-                <div
-                  key={i}
-                  className={`relative z-10 flex animate-msg-pop ${
-                    m.sender === "me" ? "justify-end" : "justify-start"
-                  }`}
-                >
+              {messages.map((m) => {
+                const isMe = m.sender === "me";
+                const activeReactions = Object.entries(m.reactions || {}).filter(
+                  ([, actors]) => actors && actors.length > 0
+                );
+
+                return (
                   <div
-                    className={`max-w-[78%] px-4 py-2.5 rounded-2xl text-sm shadow-md ${
-                      m.sender === "me"
-                        ? "bg-gradient-to-br from-emerald-500 to-teal-500 text-slate-950 font-medium rounded-br-sm shadow-emerald-950/40"
-                        : "bg-slate-800/80 backdrop-blur-md text-slate-100 border border-indigo-300/20 rounded-bl-sm shadow-indigo-950/30"
+                    key={m.id}
+                    onClick={(e) => e.stopPropagation()}
+                    className={`relative z-10 group flex flex-col animate-msg-pop ${
+                      isMe ? "items-end" : "items-start"
                     }`}
                   >
-                    <p className="leading-relaxed break-words">{m.text}</p>
+                    {/* Reaction Picker Popover */}
+                    {openPickerId === m.id && (
+                      <div
+                        className={`mb-1.5 flex items-center gap-1 px-2 py-1 rounded-2xl bg-slate-900/95 border border-indigo-400/25 shadow-xl z-30 ${
+                          isMe ? "self-end" : "self-start"
+                        }`}
+                      >
+                        {REACTIONS.map((r) => {
+                          const reactedByMe = (
+                            m.reactions?.[r.key] || []
+                          ).includes("me");
+                          return (
+                            <button
+                              key={r.key}
+                              type="button"
+                              onClick={() => toggleReaction(m.id, r.key)}
+                              title={r.label}
+                              className={`w-7 h-7 rounded-xl flex items-center justify-center text-base transition transform hover:scale-125 cursor-pointer ${
+                                reactedByMe
+                                  ? "bg-indigo-500/30 ring-1 ring-sky-300/60"
+                                  : "hover:bg-white/10"
+                              }`}
+                            >
+                              {r.emoji}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    <div
+                      className={`flex items-center gap-1.5 max-w-[85%] ${
+                        isMe ? "flex-row-reverse" : "flex-row"
+                      }`}
+                    >
+                      {/* Message Bubble */}
+                      <div
+                        className={`px-4 py-2.5 rounded-2xl text-sm shadow-md ${
+                          isMe
+                            ? "bg-gradient-to-br from-emerald-500 to-teal-500 text-slate-950 font-medium rounded-br-sm shadow-emerald-950/40"
+                            : "bg-slate-800/85 backdrop-blur-md text-slate-100 border border-indigo-300/20 rounded-bl-sm shadow-indigo-950/30"
+                        }`}
+                      >
+                        {m.replyTo && (
+                          <div
+                            className={`mb-1.5 px-2.5 py-1.5 rounded-xl text-xs border-l-2 ${
+                              isMe
+                                ? "bg-slate-950/20 border-slate-950/60 text-slate-950"
+                                : "bg-slate-950/55 border-sky-400 text-slate-300"
+                            }`}
+                          >
+                            <p className="text-[10px] font-semibold opacity-80">
+                              {m.replyTo.sender === "me"
+                                ? "নিজের মেসেজ"
+                                : partnerArea || "অপর প্রান্ত"}
+                            </p>
+                            <p className="truncate max-w-[190px]">
+                              {m.replyTo.text}
+                            </p>
+                          </div>
+                        )}
+                        <p className="leading-relaxed break-words">{m.text}</p>
+                      </div>
+
+                      {/* Quick Action Buttons (Reply & Reaction) */}
+                      <div className="flex items-center gap-1 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setReplyTo(m)}
+                          title="রিপ্লাই দাও"
+                          className="p-1.5 rounded-lg bg-slate-900/80 hover:bg-indigo-500/25 border border-white/10 text-slate-300 hover:text-sky-300 transition cursor-pointer"
+                        >
+                          <Reply className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenPickerId((prev) =>
+                              prev === m.id ? null : m.id
+                            )
+                          }
+                          title="রিঅ্যাকশন দাও"
+                          className="p-1.5 rounded-lg bg-slate-900/80 hover:bg-indigo-500/25 border border-white/10 text-slate-300 hover:text-sky-300 transition cursor-pointer"
+                        >
+                          <SmilePlus className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Displayed Reactions on Message Line */}
+                    {activeReactions.length > 0 && (
+                      <div
+                        className={`mt-1 flex flex-wrap items-center gap-1 ${
+                          isMe ? "justify-end pr-1" : "justify-start pl-1"
+                        }`}
+                      >
+                        {activeReactions.map(([key, actors]) => {
+                          const meta = REACTIONS.find((r) => r.key === key);
+                          if (!meta) return null;
+                          const reactedByMe = actors.includes("me");
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              onClick={() => toggleReaction(m.id, key)}
+                              title={meta.label}
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs border transition cursor-pointer ${
+                                reactedByMe
+                                  ? "bg-indigo-500/25 border-sky-400/50 text-sky-200"
+                                  : "bg-slate-900/85 border-white/10 text-slate-200 hover:bg-slate-800"
+                              }`}
+                            >
+                              <span>{meta.emoji}</span>
+                              {actors.length > 1 && (
+                                <span className="text-[10px] font-semibold">
+                                  {actors.length}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-                </div>
-              ))}
+                );
+              })}
 
               {status === "left" && (
                 <div className="relative z-10 flex flex-col items-center justify-center py-6 space-y-3 animate-msg-pop">
@@ -601,7 +848,29 @@ export default function App() {
               <div ref={messagesEndRef} />
             </div>
 
+            {/* Reply Preview + Input Footer */}
             <div className="relative z-20 p-3 bg-slate-900/90 border-t border-white/10 space-y-2">
+              {replyTo && status === "chatting" && (
+                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-indigo-500/10 border border-indigo-400/25 text-xs">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold text-sky-300">
+                      রিপ্লাই দিচ্ছ:{" "}
+                      {replyTo.sender === "me"
+                        ? "নিজের মেসেজে"
+                        : partnerArea || "অপর প্রান্তের মেসেজে"}
+                    </p>
+                    <p className="text-slate-300 truncate">{replyTo.text}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setReplyTo(null)}
+                    className="p-1 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer shrink-0"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+
               <form onSubmit={sendMessage} className="flex items-center gap-2">
                 <button
                   type="button"
@@ -625,7 +894,11 @@ export default function App() {
                   onChange={(e) => setInput(e.target.value)}
                   disabled={status === "left"}
                   placeholder={
-                    status === "left" ? "চ্যাট শেষ হয়েছে" : "মেসেজ লেখো..."
+                    status === "left"
+                      ? "চ্যাট শেষ হয়েছে"
+                      : replyTo
+                      ? "রিপ্লাই লেখো..."
+                      : "মেসেজ লেখো..."
                   }
                   className="flex-1 bg-slate-950/70 border border-indigo-400/15 text-slate-100 placeholder:text-slate-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-sky-400/50 disabled:opacity-60 transition"
                 />

@@ -52,10 +52,21 @@ io.on("connection", (socket) => {
     }
   });
 
-  socket.on("send_message", ({ roomId, message }) => {
+  socket.on("send_message", ({ roomId, id, message, replyTo }) => {
     socket.to(roomId).emit("receive_message", {
+      id: id || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       text: message,
       sender: "stranger",
+      replyTo: replyTo || null,
+    });
+  });
+
+  socket.on("send_reaction", ({ roomId, messageId, reactionKey }) => {
+    if (!roomId || !messageId || !reactionKey) return;
+    socket.to(roomId).emit("receive_reaction", {
+      messageId,
+      reactionKey,
+      fromSender: "stranger",
     });
   });
 
