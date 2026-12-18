@@ -146,17 +146,17 @@ io.on("connection", (socket) => {
     session.history.push({ role: "user", text: cleanText });
     if (session.history.length > 16) session.history.shift();
 
-    // স্বাভাবিক মানুষের উইন্ডো: 3.5s থেকে 16s (কখনো এর বাইরে যাবে না)
+    // স্বাভাবিক ও দ্রুত উইন্ডো: 4s থেকে 7s
     const rawDelay = getHumanReplyDelay(cleanText);
-    const replyDelay = Math.max(3500, Math.min(16000, rawDelay));
+    const replyDelay =
+      Number.isFinite(rawDelay) && rawDelay >= 4000 && rawDelay <= 7000
+        ? rawDelay
+        : 4000 + Math.floor(Math.random() * 3001);
 
     // কনটেক্সট-ম্যাচড রিঅ্যাকশন (রিপ্লাইয়ের কাছাকাছি সময়ে, খুব কম চান্সে)
     const reactionKey = pickContextualReaction(cleanText, session.bot.mood);
     if (reactionKey) {
-      const reactionDelay = Math.max(
-        2000,
-        Math.min(replyDelay - 800, replyDelay + 1200)
-      );
+      const reactionDelay = Math.max(2200, replyDelay - 1200);
       scheduleSessionTimer(
         socket.id,
         () => {
@@ -186,20 +186,20 @@ io.on("connection", (socket) => {
               usedReplies: currentSession.usedReplies,
             }),
             new Promise((_, reject) =>
-              setTimeout(() => reject(new Error("bot_timeout")), 5000)
+              setTimeout(() => reject(new Error("bot_timeout")), 2500)
             ),
           ]);
           if (Array.isArray(generated) && generated.length > 0) {
             chunks = generated;
           }
         } catch {
-          chunks = [currentSession.bot.openers?.[0] || "hmm bolো"];
+          chunks = [currentSession.bot.openers?.[0] || "hmm bolo"];
         }
 
         let cumulativeDelay = 0;
         chunks.forEach((chunk, idx) => {
           if (idx > 0) {
-            cumulativeDelay += 1200 + Math.floor(Math.random() * 1400);
+            cumulativeDelay += 700 + Math.floor(Math.random() * 700);
           }
 
           scheduleSessionTimer(
