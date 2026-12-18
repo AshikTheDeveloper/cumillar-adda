@@ -136,18 +136,27 @@ io.on("connection", (socket) => {
     });
 
     const session = botSessions.get(socket.id);
-    if (!session || session.roomId !== roomId) return;
+    if (!session) return;
+
+    // roomId সামান্য মিসম্যাচ হলেও সেশন একটিভ থাকলে আপডেট করে নাও
+    if (session.roomId !== roomId) {
+      session.roomId = roomId;
+    }
 
     session.history.push({ role: "user", text: cleanText });
     if (session.history.length > 16) session.history.shift();
 
-    const replyDelay = getHumanReplyDelay(cleanText);
+    // স্বাভাবিক মানুষের উইন্ডো: 3.5s থেকে 16s (কখনো এর বাইরে যাবে না)
+    const rawDelay = getHumanReplyDelay(cleanText);
+    const replyDelay = Math.max(3500, Math.min(16000, rawDelay));
 
     // কনটেক্সট-ম্যাচড রিঅ্যাকশন (রিপ্লাইয়ের কাছাকাছি সময়ে, খুব কম চান্সে)
     const reactionKey = pickContextualReaction(cleanText, session.bot.mood);
     if (reactionKey) {
-      const reactionDelay =
-        Math.max(2500, replyDelay - 1500) + Math.floor(Math.random() * 3500);
+      const reactionDelay = Math.max(
+        2000,
+        Math.min(replyDelay - 800, replyDelay + 1200)
+      );
       scheduleSessionTimer(
         socket.id,
         () => {
@@ -164,24 +173,43 @@ io.on("connection", (socket) => {
     scheduleSessionTimer(
       socket.id,
       async () => {
-        const chunks = await generateHumanReply({
-          bot: session.bot,
-          history: session.history,
-          incomingText: cleanText,
-          usedReplies: session.usedReplies,
-        });
+        const currentSession = botSessions.get(socket.id);
+        if (!currentSession) return;
+
+        let chunks = ["hmm"];
+        try {
+          const generated = await Promise.race([
+            generateHumanReply({
+              bot: currentSession.bot,
+              history: currentSession.history,
+              incomingText: cleanText,
+              usedReplies: currentSession.usedReplies,
+            }),
+            new Promise((_, reject) =>
+              setTimeout(() => reject(new Error("bot_timeout")), 5000)
+            ),
+          ]);
+          if (Array.isArray(generated) && generated.length > 0) {
+            chunks = generated;
+          }
+        } catch {
+          chunks = [currentSession.bot.openers?.[0] || "hmm bolো"];
+        }
 
         let cumulativeDelay = 0;
         chunks.forEach((chunk, idx) => {
           if (idx > 0) {
-            cumulativeDelay += 1200 + Math.floor(Math.random() * 1600);
+            cumulativeDelay += 1200 + Math.floor(Math.random() * 1400);
           }
 
           scheduleSessionTimer(
             socket.id,
             () => {
-              session.history.push({ role: "bot", text: chunk });
-              if (session.history.length > 16) session.history.shift();
+              const latest = botSessions.get(socket.id);
+              if (!latest) return;
+
+              latest.history.push({ role: "bot", text: chunk });
+              if (latest.history.length > 16) latest.history.shift();
 
               socket.emit("receive_message", {
                 id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
