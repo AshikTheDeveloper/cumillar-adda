@@ -1,158 +1,203 @@
 const BOT_PROFILES = [
-  { id: "bot-01", area: "কুমিল্লা সিটি", tone: "chill", openers: ["হাই, কী অবস্থা?", "হ্যালো! কুমিল্লা সিটির কই আছো?"] },
-  { id: "bot-02", area: "কুমিল্লা সদর", tone: "friendly", openers: ["আসসালামু আলাইকুম, কী খবর?", "হাই ভাই, কেমন আছো?"] },
-  { id: "bot-03", area: "কোতয়ালি", tone: "casual", openers: ["হাই! আজকে কান্দিরপাড়ের দিকে গেছিলা?", "কী করছো এখন?"] },
-  { id: "bot-04", area: "কুমিল্লা বিশ্ববিদ্যালয়", tone: "campus", openers: ["হাই! ক্যাম্পাসের ভাইব কেমন আজকে?", "কোন ডিপার্টমেন্টে পড়ো?"] },
-  { id: "bot-05", area: "কুমিল্লা বিশ্ববিদ্যালয়", tone: "chill", openers: ["হ্যালো, ক্লাস/অ্যাসাইনমেন্ট শেষ?", "রাত জেগে আছো নাকি?"] },
-  { id: "bot-06", area: "ব্রাক্ষণ পাড়া", tone: "friendly", openers: ["হাই! ব্রাক্ষণ পাড়া থেকে বলছি, কেমন আছো?", "কী খবর আজকে?"] },
-  { id: "bot-07", area: "টমছমব্রিজ", tone: "casual", openers: ["হ্যালো, কী অবস্থা?", "আড্ডার মুডে আছো?"] },
-  { id: "bot-08", area: "চৌদ্দগ্রাম", tone: "chill", openers: ["হাই ভাই, কেমন চলতেছে?", "কী নিয়ে গল্প করবে?"] },
-  { id: "bot-09", area: "লাকসাম", tone: "friendly", openers: ["হ্যালো! লাকসামের খবর কী?", "বোরিং লাগছে নাকি?"] },
-  { id: "bot-10", area: "দাউদকান্দি", tone: "casual", openers: ["হাই, কেমন আছো?", "আজকের দিনটা কেমন গেল?"] },
-  { id: "bot-11", area: "বুড়িচং", tone: "chill", openers: ["হ্যালো! কী খবর বন্ধু?", "ঘুমাওনি এখনো?"] },
-  { id: "bot-12", area: "দেবিদ্বার", tone: "friendly", openers: ["হাই! দেবিদ্বার থেকে বলছি, কী অবস্থা?", "কী করছো এখন?"] },
-  { id: "bot-13", area: "মুরাদনগর", tone: "casual", openers: ["হ্যালো, কেমন আছো?", "গান শুনছো নাকি?"] },
-  { id: "bot-14", area: "চান্দিনা", tone: "chill", openers: ["হাই! কী চলতেছে?", "নতুন কী খবর?"] },
-  { id: "bot-15", area: "বরুড়া", tone: "friendly", openers: ["হ্যালো ভাই, কেমন আছো?", "রাতের আড্ডা জমুক!"] },
-  { id: "bot-16", area: "লালমাই", tone: "campus", openers: ["হাই! লালমাইয়ের আশেপাশে আছি, তুমি?", "কী মুডে আছো আজকে?"] },
-  { id: "bot-17", area: "হোমনা", tone: "casual", openers: ["হ্যালো, কী খবর?", "পরিচয় গোপন রেখে আড্ডা ভালোই লাগে"] },
+  { id: "bot-01", area: "কুমিল্লা সিটি", openers: ["hi", "kmn acho?", "oi"] },
+  { id: "bot-02", area: "কুমিল্লা সদর", openers: ["salam", "ki khobor bhai"] },
+  { id: "bot-03", area: "কোতয়ালি", openers: ["kandipar dikey aso naki?", "ki obostha"] },
+  { id: "bot-04", area: "কুমিল্লা বিশ্ববিদ্যালয়", openers: ["class sesh?", "hall e naki bashay"] },
+  { id: "bot-05", area: "কুমিল্লা বিশ্ববিদ্যালয়", openers: ["ghumao ni ekhono?", "assignment ki obostha"] },
+  { id: "bot-06", area: "ব্রাক্ষণ পাড়া", openers: ["ki khobor", "ajke din kmn gelo"] },
+  { id: "bot-07", area: "টমছমব্রিজ", openers: ["ki korcho", "adda diba?"] },
+  { id: "bot-08", area: "চৌদ্দগ্রাম", openers: ["bhai kmn cholche", "ki obostha"] },
+  { id: "bot-09", area: "লাকসাম", openers: ["hi", "boring lagche naki"] },
+  { id: "bot-10", area: "দাউদকান্দি", openers: ["kmn acho", "ki niye golpo korba"] },
+  { id: "bot-11", area: "বুড়িচং", openers: ["ki khobor bondhu", "jaiga acho?"] },
+  { id: "bot-12", area: "দেবিদ্বার", openers: ["hi", "ki korcho ekhon"] },
+  { id: "bot-13", area: "মুরাদনগর", openers: ["kmn acho", "gan shunchho?"] },
+  { id: "bot-14", area: "চান্দিনা", openers: ["ki cholche", "notun ki"] },
+  { id: "bot-15", area: "বরুড়া", openers: ["bhai ki khobor", "ghum ashe na"] },
+  { id: "bot-16", area: "লালমাই", openers: ["kmn acho", "ki mood ajke"] },
+  { id: "bot-17", area: "হোমনা", openers: ["hi", "ki obostha"] },
 ];
+
+const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
 
 function pickBotForArea(preferredArea) {
   if (preferredArea && preferredArea !== "যেকোনো এলাকা") {
     const exact = BOT_PROFILES.filter((b) => b.area === preferredArea);
-    if (exact.length > 0) {
-      return exact[Math.floor(Math.random() * exact.length)];
-    }
+    if (exact.length > 0) return pickRandom(exact);
   }
-  return BOT_PROFILES[Math.floor(Math.random() * BOT_PROFILES.length)];
+  return pickRandom(BOT_PROFILES);
 }
 
-function pickRandom(list) {
-  return list[Math.floor(Math.random() * list.length)];
+// মানুষের মতো অনিয়মিত রিপ্লাই টাইমিং (ms)
+function getHumanReplyDelay(incomingText = "") {
+  const r = Math.random();
+  const baseExtra = Math.min(8000, incomingText.length * 90);
+
+  if (r < 0.35) {
+    // স্বাভাবিক: 5s - 18s
+    return 5000 + Math.floor(Math.random() * 13000) + Math.floor(baseExtra * 0.4);
+  }
+  if (r < 0.72) {
+    // একটু দেরি (ফোন দেখছে/টাইপ করছে): 18s - 55s
+    return 18000 + Math.floor(Math.random() * 37000) + Math.floor(baseExtra * 0.6);
+  }
+  if (r < 0.92) {
+    // বিজি/স্ক্রল করছে: 60s - 145s
+    return 60000 + Math.floor(Math.random() * 85000);
+  }
+  // মাঝেমধ্যে AFK / অনেকক্ষণ পর দেখা: 2.5m - 5m
+  return 150000 + Math.floor(Math.random() * 150000);
+}
+
+function splitIntoHumanChunks(replyText) {
+  const clean = (replyText || "").trim();
+  if (!clean) return ["hmm"];
+
+  // মাঝেমধ্যে ১ লাইনের বদলে ২টা ছোট মেসেজে ভাগ করে
+  if (clean.length > 28 && Math.random() < 0.32) {
+    const parts = clean.split(/[,।?!]+/).map((s) => s.trim()).filter(Boolean);
+    if (parts.length >= 2) {
+      return [parts[0], parts.slice(1).join(" ")].slice(0, 2);
+    }
+  }
+  return [clean];
+}
+
+function pickContextualReaction(incomingText = "") {
+  const t = incomingText.toLowerCase();
+
+  // প্রতি মেসেজে রিঅ্যাকশন নয়; খুব কম ও কনটেক্সট অনুযায়ী
+  if (Math.random() > 0.08) return null;
+
+  if (t.includes("pagol") || t.includes("faltu") || t.includes("bakwas") || t.includes("🤬")) {
+    return Math.random() < 0.6 ? "juta" : "angry";
+  }
+  if (t.includes("kosto") || t.includes("sad") || t.includes("kann") || t.includes("miss") || t.includes("😢")) {
+    return "cry";
+  }
+  if (t.includes("love") || t.includes("valobashi") || t.includes("❤️")) {
+    return Math.random() < 0.5 ? "love" : "care";
+  }
+  return pickRandom(["like", "care", "love"]);
 }
 
 function generateLocalHumanReply(bot, history = [], incomingText = "") {
   const text = incomingText.trim().toLowerCase();
   const lastBotMsg = [...history].reverse().find((m) => m.role === "bot")?.text || "";
 
-  if (!text) {
-    return pickRandom(bot.openers);
-  }
+  if (!text) return pickRandom(bot.openers);
 
   if (text.includes("bot") || text.includes("বট") || text.includes("ai")) {
     return pickRandom([
-      "haha না ভাই, এমনি বোরিং লাগতেছিল তাই ঢুকছি",
-      "বট হইলে কি আর কুমিল্লার কথা বলতাম lol",
-      "না রে, ফোনে শুয়ে আছি",
+      "haha bhai ki bolos",
+      "bichanay shuye asi, bot koi paba",
+      "lol na re",
     ]);
   }
 
-  if (text.includes("নাম") || text.includes("কে তুমি") || text.includes("পরিচয়")) {
+  if (text.includes("নাম") || text.includes("name") || text.includes("কে তুমি")) {
     return pickRandom([
-      "নাম থাক, anonymous ই ভালো",
-      "পরিচয় দিলে তো মজাটাই শেষ",
-      "তুমি আগে বলো, আমি পরে ভাববো",
+      "nam lagbe na",
+      "anon thakai valo",
+      "age tui bol",
     ]);
   }
 
   if (text.includes("কোথায়") || text.includes("কই") || text.includes("এরিয়া") || text.includes("area")) {
     return pickRandom([
-      `${bot.area} এর আশেপাশেই আছি। তুমি কোন দিকে?`,
-      `আমি ${bot.area}। তুমি কি কুমিল্লাতেই থাকো?`,
+      `${bot.area} er dikey`,
+      "cumillar vitorei, tui koi?",
+      "ajke ber hoi nai",
     ]);
   }
 
-  if (text.includes("কেমন") || text.includes("খবর") || text.includes("অবস্থা")) {
+  if (text.includes("কেমন") || text.includes("kmn") || text.includes("খবর") || text.includes("khobor")) {
     return pickRandom([
-      "আলহামদুলিল্লাহ ভালো, তুমি কেমন আছো?",
-      "চলে যাচ্ছে ভাই, তোমার কী খবর?",
-      "একটু টায়ার্ড, তবে ভালোই আছি",
+      "cholche, tui kmn?",
+      "hmm valoi, ki korcho",
+      "ektu tired lagche",
     ]);
   }
 
-  if (text.includes("কি কর") || text.includes("কী কর") || text.includes("করছো")) {
+  if (text.includes("কি কর") || text.includes("কী কর") || text.includes("ki kor")) {
     return pickRandom([
-      "তেমন কিছু না, ফোন স্ক্রল করতেছি",
-      "একটু রেস্ট নিচ্ছি, তুমি কী করো?",
-      "গান শুনতেছি আর আড্ডা দিচ্ছি",
+      "kisu na, emni",
+      "reels dekhtesilam",
+      "shuye asi",
     ]);
   }
 
-  if (text.includes("মেয়ে") || text.includes("ছেলে") || text.includes("boy") || text.includes("girl")) {
+  if (text.endsWith("?") || text.includes("naki") || text.includes("keno")) {
     return pickRandom([
-      "ওসব বাদ দাও, ভাইব মিললে গল্প করো",
-      "anonymous চ্যাটে ওসব না বলাই ভালো",
+      "janina asole",
+      "tui ki mone koris?",
+      "hmm mone hoy tai",
+      "vabi nai eto",
     ]);
   }
 
-  if (text.endsWith("?") || text.includes("নাকি") || text.includes("কেন")) {
-    return pickRandom([
-      "হুম, ঠিকই বলছো",
-      "কনফিউশনে আছি আসলে",
-      "তুমি কী মনে করো?",
-      "এটা নিয়ে ভাবিনি কখনো",
-    ]);
+  if (text.length <= 4) {
+    return pickRandom(["hm", "accha", "hmm", "oh", "tarpor?"]);
   }
 
-  if (text.length <= 3) {
-    return pickRandom(["hm", "accha", "hmm বলো", "তারপর?"]);
-  }
+  const pool = [
+    "hmm thik bolcho",
+    "accha, erpor?",
+    "ajke somoy jachhe na",
+    "ghum asche naki tor",
+    "ghumabo ektu por",
+  ].filter((x) => x !== lastBotMsg);
 
-  const fallbackPool = [
-    "hmm এটা ঠিক বলছো",
-    "আচ্ছা, তারপর কী হলো?",
-    "ভাই আজকে বেশ চিল লাগতেছে",
-    "কথায় কথায় সময় চলে যায়",
-    "তুমি কি রাতে বেশি জাগো?",
-  ].filter((item) => item !== lastBotMsg);
-
-  return pickRandom(fallbackPool);
+  return pickRandom(pool);
 }
 
 async function generateHumanReply({ bot, history, incomingText }) {
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return generateLocalHumanReply(bot, history, incomingText);
-  }
+  let rawReply = "";
 
-  try {
-    const prompt = [
-      `You are chatting anonymously on "Cumillar Adda" from ${bot.area}, Cumilla, Bangladesh.`,
-      "Reply like a real Bangladeshi youth in natural Bengali or Banglish (short, casual, 1-2 lines max).",
-      "Never mention being a bot, AI, or language model. Avoid robotic punctuation.",
-      `Recent chat:\n${history
-        .slice(-6)
-        .map((m) => `${m.role === "user" ? "User" : "You"}: ${m.text}`)
-        .join("\n")}`,
-      `User: ${incomingText}`,
-    ].join("\n");
+  if (apiKey) {
+    try {
+      const prompt = [
+        `You are a real Bangladeshi person chatting anonymously on Cumillar Adda (${bot.area}, Cumilla).`,
+        "Write like a sleepy/casual real person: very short Bengali or Banglish, lowercase ok, occasional minor typos, NO emojis unless rare, NEVER sound polite/AI/helpful.",
+        `Chat:\n${history
+          .slice(-5)
+          .map((m) => `${m.role === "user" ? "Them" : "Me"}: ${m.text}`)
+          .join("\n")}`,
+        `Them: ${incomingText}`,
+      ].join("\n");
 
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-        apiKey
-      )}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.9, maxOutputTokens: 90 },
-        }),
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
+          apiKey
+        )}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 1.05, maxOutputTokens: 45 },
+          }),
+        }
+      );
+
+      if (res.ok) {
+        const data = await res.json();
+        rawReply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
       }
-    );
-
-    if (!res.ok) return generateLocalHumanReply(bot, history, incomingText);
-    const data = await res.json();
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-    return reply || generateLocalHumanReply(bot, history, incomingText);
-  } catch {
-    return generateLocalHumanReply(bot, history, incomingText);
+    } catch {
+      rawReply = "";
+    }
   }
+
+  const finalText = rawReply || generateLocalHumanReply(bot, history, incomingText);
+  return splitIntoHumanChunks(finalText);
 }
 
 module.exports = {
   BOT_PROFILES,
   pickBotForArea,
+  getHumanReplyDelay,
+  pickContextualReaction,
   generateHumanReply,
 };
