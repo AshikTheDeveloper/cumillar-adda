@@ -54,7 +54,7 @@ const tokenOverlap = (a = "", b = "") => {
 };
 
 const pickNonRepeating = (candidates, usedReplies, recentBotTexts) => {
-  const recent = recentBotTexts.slice(-12);
+  const recent = recentBotTexts.slice(-14);
   const scored = candidates.map((text) => {
     const key = normalizeKey(text);
     const exactUsed = usedReplies.has(key) || recent.some((r) => normalizeKey(r) === key);
@@ -62,13 +62,13 @@ const pickNonRepeating = (candidates, usedReplies, recentBotTexts) => {
     return { text, key, exactUsed, maxSim };
   });
 
-  const strictFresh = scored.filter((c) => !c.exactUsed && c.maxSim < 0.55);
+  const strictFresh = scored.filter((c) => !c.exactUsed && c.maxSim < 0.52);
   const softFresh = scored.filter((c) => !c.exactUsed);
   const pool = strictFresh.length ? strictFresh : softFresh.length ? softFresh : scored;
 
   const chosen = pickRandom(pool);
   usedReplies.add(chosen.key);
-  if (usedReplies.size > 200) {
+  if (usedReplies.size > 240) {
     usedReplies.clear();
     usedReplies.add(chosen.key);
   }
@@ -129,7 +129,7 @@ function splitIntoHumanChunks(replyText) {
 
 function isGenderQuestion(text = "") {
   const t = text.toLowerCase();
-  return /gender|chele\s*(na|naki|or)\s*meye|meye\s*(na|naki|or)\s*chele|boy\s*(or|na|naki)\s*girl|girl\s*(or|na|naki)\s*boy|male\s*(or|na|naki)\s*female|female\s*(or|na|naki)\s*male|t(ui|umi)\s*(ki\s*)?(chele|meye|boy|girl|male|female)|t(ui|umi)\s*(female|male|girl|boy)|apni\s*ke|ke\s*tumi/i.test(
+  return /gender|gndr|jender|jndar|male\s*(naki|or|r|vs|\/)\s*female|female\s*(naki|or|r|vs|\/)\s*male|boy\s*(naki|or|r|vs|\/)\s*girl|girl\s*(naki|or|r|vs|\/)\s*boy|meye\s*(naki|or|r|vs|\/)\s*chele|chele\s*(naki|or|r|vs|\/)\s*meye|t(ui|umi|mi)\s*(ki\s*)?(chele|meye|boy|girl|male|female)|t(ui|umi|mi)\s*(female|male|girl|boy)|tom(ar|r)\s*(gender|gndr|jender)|apni\s*ke|ke\s*tumi/i.test(
     t
   );
 }
@@ -198,8 +198,23 @@ function pickContextualReaction(incomingText = "", botMood = "friendly") {
   return null;
 }
 
-function formatGenderReply(gender, mood, usedReplies, recentBotTexts) {
+function formatGenderReply(gender, mood, usedReplies, recentBotTexts, incomingText = "") {
+  const t = String(incomingText).toLowerCase();
+  const asksFemaleDirectly = /female|meye|girl/i.test(t) && !/male|chele|boy/i.test(t);
+  const asksMaleDirectly = /male|chele|boy/i.test(t) && !/female|meye|girl/i.test(t);
+
   if (gender === "female") {
+    if (asksFemaleDirectly) {
+      return pickNonRepeating(
+        [
+          "ha, ami female/meye. tumi ki korcho?",
+          "hmm girl re, keno bolto?",
+          "yes, meye ami. ajker vibe kmn?",
+        ],
+        usedReplies,
+        recentBotTexts
+      );
+    }
     const femaleLines = {
       romantic: [
         "ami female/meye... tumi ki vabsila?",
@@ -239,6 +254,18 @@ function formatGenderReply(gender, mood, usedReplies, recentBotTexts) {
       ],
     };
     return pickNonRepeating(femaleLines[mood] || femaleLines.friendly, usedReplies, recentBotTexts);
+  }
+
+  if (asksMaleDirectly) {
+    return pickNonRepeating(
+      [
+        "ha, ami male/chele bhai. ki obostha?",
+        "boy re, cumillar dikei asi",
+        "yes, chele ami. bol ki khobor?",
+      ],
+      usedReplies,
+      recentBotTexts
+    );
   }
 
   const maleLines = {
@@ -293,7 +320,7 @@ function composeLocalHumanReply(bot, history = [], incomingText = "", usedReplie
 
   if (isGenderQuestion(t)) {
     const gender = resolveBotGender(bot, t);
-    return formatGenderReply(gender, mood, usedReplies, recentBotTexts);
+    return formatGenderReply(gender, mood, usedReplies, recentBotTexts, t);
   }
 
   const gender = bot.gender || (Math.random() < 0.75 ? "female" : "male");
@@ -452,7 +479,7 @@ async function generateHumanReply({ bot, history, incomingText, usedReplies = ne
 
   const recentBotTexts = history
     .filter((m) => m.role === "bot")
-    .slice(-10)
+    .slice(-12)
     .map((m) => m.text);
 
   let rawReply = "";
@@ -463,7 +490,7 @@ async function generateHumanReply({ bot, history, incomingText, usedReplies = ne
         `You are a real, natural Bangladeshi youth from ${bot.area}, Cumilla, chatting on "Cumillar Adda" like ChatGPT/Gemini humanize mode.`,
         `Locked gender: ${gender} (if asked gender, clearly answer ${gender}/${gender === "female" ? "meye" : "chele"} and behave consistently as ${gender}).`,
         `Current mode: ${mood} (mirror user's vibe: friendly, chill, happy, poet, aesthetic, romantic, sleepy, curious; only angry if user is abusive).`,
-        "NEVER use robotic clichés like 'interesting question', 'tomar nijer ki mone hoy', or 'situation er upor depend kore'.",
+        "NEVER use robotic clichés like 'interesting question', 'eta niye age emon kore vabi nai', 'tomar nijer ki mone hoy', or 'situation er upor depend kore'.",
         "Answer the exact message directly in short, natural Bengali or Banglish (1-2 short lines).",
         recentBotTexts.length ? `Do NOT repeat or paraphrase:\n- ${recentBotTexts.join("\n- ")}` : "",
         `Recent chat:\n${history
@@ -498,7 +525,10 @@ async function generateHumanReply({ bot, history, incomingText, usedReplies = ne
     }
   }
 
-  const badCliché = /interesting question|tomar nijer ki mone hoy|situation er upor depend/i.test(rawReply);
+  const badCliché =
+    /interesting question|eta niye age emon kore vabi nai|tomar nijer ki mone hoy|situation er upor depend/i.test(
+      rawReply
+    );
   const tooSimilar =
     !rawReply ||
     badCliché ||
