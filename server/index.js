@@ -143,11 +143,11 @@ io.on("connection", (socket) => {
 
     const replyDelay = getHumanReplyDelay(cleanText);
 
-    // কনটেক্সট-ম্যাচড রিঅ্যাকশন (রিপ্লাইয়ের আলাদা সময়ে, খুব কম চান্সে)
+    // কনটেক্সট-ম্যাচড রিঅ্যাকশন (রিপ্লাইয়ের কাছাকাছি সময়ে, খুব কম চান্সে)
     const reactionKey = pickContextualReaction(cleanText, session.bot.mood);
     if (reactionKey) {
       const reactionDelay =
-        Math.max(5000, replyDelay - 3000) + Math.floor(Math.random() * 8000);
+        Math.max(2500, replyDelay - 1500) + Math.floor(Math.random() * 3500);
       scheduleSessionTimer(
         socket.id,
         () => {
@@ -174,7 +174,7 @@ io.on("connection", (socket) => {
         let cumulativeDelay = 0;
         chunks.forEach((chunk, idx) => {
           if (idx > 0) {
-            cumulativeDelay += 3000 + Math.floor(Math.random() * 6000);
+            cumulativeDelay += 1200 + Math.floor(Math.random() * 1600);
           }
 
           scheduleSessionTimer(
