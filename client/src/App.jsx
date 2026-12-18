@@ -22,8 +22,8 @@ const CUMILLA_AREAS = [
   "যেকোনো এলাকা",
   "কুমিল্লা সিটি",
   "কুমিল্লা সদর",
-  "কোতয়ালি",
-  "কুমিল্লা বিশ্ববিদ্যালয়",
+  "কোতয়ালি",
+  "কুমিল্লা বিশ্ববিদ্যালয়",
   "টমছমব্রিজ",
   "চৌদ্দগ্রাম",
   "লাকসাম",
@@ -40,7 +40,7 @@ const CUMILLA_AREAS = [
   "হোমনা",
   "বাঙ্গরা বাজার",
   "লালমাই",
-  "ব্রাক্ষণ পাড়া",
+  "ব্রাক্ষণ পাড়া",
 ];
 
 const REACTIONS = [
@@ -482,11 +482,9 @@ export default function App() {
               <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
                 <span>Anonymous • কুমিল্লা</span>
-                {typeof onlineCount === "number" && (
-                  <span className="text-sky-300 font-medium">
-                    • {onlineCount} জন active
-                  </span>
-                )}
+                <span className="text-sky-300 font-medium">
+                  • {typeof onlineCount === "number" ? Math.max(onlineCount, 16) : 16} জন active
+                </span>
               </p>
             </div>
           </div>
