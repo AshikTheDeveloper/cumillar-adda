@@ -36,25 +36,22 @@ function pickBotForArea(preferredArea) {
   return pickRandom(BOT_PROFILES);
 }
 
-// মানুষের মতো ধীর ও অনিয়মিত রিপ্লাই টাইমিং (ms)
+// স্বাভাবিক মানুষের চ্যাট টাইমিং (ms): খুব ফাস্টও না, খুব লেটও না
 function getHumanReplyDelay(incomingText = "") {
+  const len = (incomingText || "").trim().length;
+  const typingExtra = Math.min(3500, len * 45);
   const r = Math.random();
-  const typingTime = Math.min(9000, incomingText.length * 140);
 
-  if (r < 0.28) {
-    // একটু তাড়াতাড়ি: 8s - 18s
-    return 8000 + Math.floor(Math.random() * 10000) + Math.floor(typingTime * 0.4);
+  if (r < 0.25) {
+    // একটু দ্রুত: ~3.5s - 6s
+    return 3500 + Math.floor(Math.random() * 2500) + Math.floor(typingExtra * 0.25);
   }
-  if (r < 0.68) {
-    // স্বাভাবিক মানুষ: 18s - 45s
-    return 18000 + Math.floor(Math.random() * 27000) + Math.floor(typingTime * 0.7);
+  if (r < 0.85) {
+    // স্বাভাবিক মানুষ: ~6s - 12s
+    return 6000 + Math.floor(Math.random() * 6000) + Math.floor(typingExtra * 0.5);
   }
-  if (r < 0.90) {
-    // ব্যস্ত/অন্য ট্যাবে আছে: 45s - 95s
-    return 45000 + Math.floor(Math.random() * 50000);
-  }
-  // মাঝেমধ্যে একটু বেশি দেরি: 95s - 160s
-  return 95000 + Math.floor(Math.random() * 65000);
+  // মাঝেমধ্যে একটু ভেবে উত্তর: ~11s - 16s
+  return 11000 + Math.floor(Math.random() * 5000);
 }
 
 function splitIntoHumanChunks(replyText) {
@@ -74,7 +71,7 @@ function splitIntoHumanChunks(replyText) {
 function pickContextualReaction(incomingText = "", botMood = "chill") {
   const t = incomingText.trim().toLowerCase();
 
-  // বেশিরভাগ মেসেজে কোনো রিঅ্যাকশনই নয় (~৮৬% সময় চুপ)
+  // বেশিরভাগ মেসেজে কোনো রিঅ্যাকশনই নয় (~৮৬% সময় চুপ)
   if (Math.random() > 0.14) return null;
 
   if (
@@ -126,7 +123,7 @@ function pickContextualReaction(incomingText = "", botMood = "chill") {
     return "like";
   }
 
-  // মুড যদি happy/friendly হয় তবে খুব কম চান্সে like/care
+  // মুড যদি happy/friendly হয় তবে খুব কম চান্সে like/care
   if ((botMood === "happy" || botMood === "friendly") && Math.random() < 0.35) {
     return "like";
   }
@@ -192,7 +189,7 @@ function generateLocalHumanReply(bot, history = [], incomingText = "", usedRepli
     );
   }
 
-  // ৫. নাম / পরিচয়
+  // ৫. নাম / পরিচয়
   if (t.includes("নাম") || t.includes("name") || t.includes("কে তুমি") || t.includes("porichoy")) {
     return pickUnique(
       [
@@ -204,8 +201,8 @@ function generateLocalHumanReply(bot, history = [], incomingText = "", usedRepli
     );
   }
 
-  // ৬. এলাকা / কোথায় থাকো
-  if (t.includes("কোথায়") || t.includes("কই") || t.includes("এরিয়া") || t.includes("area") || t.includes("kothay") || t.includes("koi")) {
+  // ৬. এলাকা / কোথায় থাকো
+  if (t.includes("কোথায়") || t.includes("কই") || t.includes("এরিয়া") || t.includes("area") || t.includes("kothay") || t.includes("koi")) {
     return pickUnique(
       [
         `${bot.area} er dikey, tui koi thako?`,
@@ -216,8 +213,8 @@ function generateLocalHumanReply(bot, history = [], incomingText = "", usedRepli
     );
   }
 
-  // ৭. পড়াশোনা / ভার্সিটি / কাজ
-  if (t.includes("porashona") || t.includes("পড়াশোনা") || t.includes("class") || t.includes("exam") || t.includes("varsity") || t.includes("college") || t.includes("কি করো")) {
+  // ৭. পড়াশোনা / ভার্সিটি / কাজ
+  if (t.includes("porashona") || t.includes("পড়াশোনা") || t.includes("class") || t.includes("exam") || t.includes("varsity") || t.includes("college") || t.includes("কি করো")) {
     return pickUnique(
       [
         "porei jacchi bhai, pressure sesh hoy na",
@@ -241,8 +238,8 @@ function generateLocalHumanReply(bot, history = [], incomingText = "", usedRepli
     );
   }
 
-  // ৯. ছেলে নাকি মেয়ে
-  if (t.includes("ছেলে") || t.includes("মেয়ে") || t.includes("boy") || t.includes("girl") || t.includes("chele") || t.includes("meye")) {
+  // ৯. ছেলে নাকি মেয়ে
+  if (t.includes("ছেলে") || t.includes("মেয়ে") || t.includes("boy") || t.includes("girl") || t.includes("chele") || t.includes("meye")) {
     return pickUnique(
       [
         "oshob bad dao, vibe mille kotha bolo",
@@ -253,7 +250,7 @@ function generateLocalHumanReply(bot, history = [], incomingText = "", usedRepli
     );
   }
 
-  // ১০. খাওয়া / ঘুম / রাত
+  // ১০. খাওয়া / ঘুম / রাত
   if (t.includes("kha") || t.includes("খা") || t.includes("khaiso") || t.includes("খাইছো")) {
     return pickUnique(["hm khaisi, tui khaiso?", "ekhono na, ektu pore khabo"], usedReplies);
   }
