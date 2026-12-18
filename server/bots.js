@@ -20,45 +20,56 @@ const BOT_PROFILES = [
 
 const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
 
-const pickUnique = (list, usedSet) => {
-  const unused = list.filter((item) => !usedSet.has(item));
-  const pool = unused.length > 0 ? unused : list;
+const pickUnique = (list, usedSet, recentTexts = []) => {
+  const recentSet = new Set(recentTexts.slice(-6));
+  const fresh = list.filter((item) => !usedSet.has(item) && !recentSet.has(item));
+  const fallback = list.filter((item) => !recentSet.has(item));
+  const pool = fresh.length > 0 ? fresh : fallback.length > 0 ? fallback : list;
   const choice = pickRandom(pool);
   usedSet.add(choice);
+  if (usedSet.size > list.length * 2) {
+    usedSet.clear();
+    usedSet.add(choice);
+  }
   return choice;
 };
 
+// ৯০% চান্সে অন্য এলাকা থেকে, ১০% চান্সে সিলেক্ট করা এলাকা থেকে ম্যাচ
 function pickBotForArea(preferredArea) {
-  if (preferredArea && preferredArea !== "যেকোনো এলাকা") {
-    const exact = BOT_PROFILES.filter((b) => b.area === preferredArea);
-    if (exact.length > 0) return pickRandom(exact);
+  const others =
+    preferredArea && preferredArea !== "যেকোনো এলাকা"
+      ? BOT_PROFILES.filter((b) => b.area !== preferredArea)
+      : BOT_PROFILES;
+
+  const exact =
+    preferredArea && preferredArea !== "যেকোনো এলাকা"
+      ? BOT_PROFILES.filter((b) => b.area === preferredArea)
+      : [];
+
+  let chosen;
+  if (exact.length > 0 && others.length > 0 && Math.random() < 0.1) {
+    chosen = pickRandom(exact);
+  } else if (others.length > 0) {
+    chosen = pickRandom(others);
+  } else {
+    chosen = pickRandom(BOT_PROFILES);
   }
-  return pickRandom(BOT_PROFILES);
+
+  const moods = ["chill", "friendly", "happy", "sad", "sleepy", "sarcastic"];
+  const effectiveMood = Math.random() < 0.65 ? chosen.mood : pickRandom(moods);
+
+  return { ...chosen, mood: effectiveMood };
 }
 
-// স্বাভাবিক মানুষের চ্যাট টাইমিং (ms): খুব ফাস্টও না, খুব লেটও না
-function getHumanReplyDelay(incomingText = "") {
-  const len = (incomingText || "").trim().length;
-  const typingExtra = Math.min(3500, len * 45);
-  const r = Math.random();
-
-  if (r < 0.25) {
-    // একটু দ্রুত: ~3.5s - 6s
-    return 3500 + Math.floor(Math.random() * 2500) + Math.floor(typingExtra * 0.25);
-  }
-  if (r < 0.85) {
-    // স্বাভাবিক মানুষ: ~6s - 12s
-    return 6000 + Math.floor(Math.random() * 6000) + Math.floor(typingExtra * 0.5);
-  }
-  // মাঝেমধ্যে একটু ভেবে উত্তর: ~11s - 16s
-  return 11000 + Math.floor(Math.random() * 5000);
+function getHumanReplyDelay() {
+  return 4000 + Math.floor(Math.random() * 3001); // 4s - 7s
 }
 
 function splitIntoHumanChunks(replyText) {
   const clean = (replyText || "").trim();
   if (!clean) return ["hmm"];
 
-  if (clean.length > 26 && Math.random() < 0.35) {
+  if (clean.length > 26 && Math.random() < 0.32) {
     const parts = clean.split(/[,।?!\n]+/).map((s) => s.trim()).filter(Boolean);
     if (parts.length >= 2) {
       return [parts[0], parts.slice(1).join(" ")].slice(0, 2);
@@ -67,11 +78,8 @@ function splitIntoHumanChunks(replyText) {
   return [clean];
 }
 
-// উল্টাপাল্টা রিঅ্যাকশন বন্ধ — শুধু কনটেক্সট মিললে ও কম চান্সে রিঅ্যাকশন
 function pickContextualReaction(incomingText = "", botMood = "chill") {
   const t = incomingText.trim().toLowerCase();
-
-  // বেশিরভাগ মেসেজে কোনো রিঅ্যাকশনই নয় (~৮৬% সময় চুপ)
   if (Math.random() > 0.14) return null;
 
   if (
@@ -123,7 +131,6 @@ function pickContextualReaction(incomingText = "", botMood = "chill") {
     return "like";
   }
 
-  // মুড যদি happy/friendly হয় তবে খুব কম চান্সে like/care
   if ((botMood === "happy" || botMood === "friendly") && Math.random() < 0.35) {
     return "like";
   }
@@ -131,183 +138,198 @@ function pickContextualReaction(incomingText = "", botMood = "chill") {
   return null;
 }
 
+function detectUserVibe(text = "") {
+  const t = text.toLowerCase();
+  if (/[😂🤣😆😹]|haha|lol|lmao|rofl|maja|মজা|jok/i.test(t)) return "playful";
+  if (/[😢😭😔😞💔]|sad|kosto|কষ্ট|mon kharap|মন খারাপ|bored|boring/i.test(t)) return "down";
+  if (/[😡🤬💢]|faltu|bakwas|pagol|stupid|birokto/i.test(t)) return "annoyed";
+  if (/[❤️🥰😍✨🔥]|love|valobashi|nice|darun|wow/i.test(t)) return "warm";
+  if (t.includes("?") || /ki|kemon|kmn|keno|kobe|kothay|koi|naki|কী|কি|কেন|কই/i.test(t)) return "curious";
+  return "casual";
+}
+
 function generateLocalHumanReply(bot, history = [], incomingText = "", usedReplies = new Set()) {
   const t = incomingText.trim().toLowerCase();
   const mood = bot.mood || "chill";
+  const vibe = detectUserVibe(t);
+  const recentBotTexts = history.filter((m) => m.role === "bot").map((m) => m.text);
 
-  if (!t) return pickUnique(bot.openers, usedReplies);
+  if (!t) return pickUnique(bot.openers, usedReplies, recentBotTexts);
 
-  // ১. বট / AI সন্দেহ করলে
   if (t.includes("bot") || t.includes("বট") || t.includes("ai") || t.includes("robot")) {
     return pickUnique(
       [
         "haha ki bolos bhai, bot hobo keno",
         "na re, bichanay shuye phone dekhtesi",
-        "bot hoile eto late e reply ditam naki lol",
         "dhur, emni boring lagche tai ashlam",
+        "lol emon lagche keno?",
       ],
-      usedReplies
+      usedReplies,
+      recentBotTexts
     );
   }
 
-  // ২. সালাম / হাই / হ্যালো
   if (t === "hi" || t === "hello" || t === "hlw" || t === "hey" || t === "oi" || t.includes("হাই") || t.includes("হ্যালো")) {
-    if (mood === "sad") return pickUnique(["hi, kmn acho?", "hmm hi, ajke mon ta valo na"], usedReplies);
-    if (mood === "happy") return pickUnique(["hey! ki khobor?", "hii, kmn cholche din?"], usedReplies);
-    if (mood === "sleepy") return pickUnique(["hi.. ghum asche", "hlw, jaiga acho?"], usedReplies);
-    return pickUnique(["hi, kmn acho?", "hlw, ki khobor", "oi, ki obostha"], usedReplies);
+    return pickUnique(
+      [
+        "hey, ki khobor?",
+        "oi, kmn acho?",
+        "hlw, ajke ki cholche?",
+        "hi.. ghum asche na naki?",
+        "yo, kothay aso?",
+      ],
+      usedReplies,
+      recentBotTexts
+    );
   }
 
   if (t.includes("salam") || t.includes("সালাম") || t.includes("assalam")) {
-    return pickUnique(["walaikum assalam, kmn acho?", "walaikum salam bhai, ki khobor?"], usedReplies);
-  }
-
-  // ৩. কেমন আছো / খবর
-  if (t.includes("কেমন") || t.includes("kmn") || t.includes("kemon") || t.includes("খবর") || t.includes("khobor") || t.includes("অবস্থা")) {
-    if (mood === "sad") {
-      return pickUnique(["cholche konorokom, tui?", "temon valo na re, ektu mon kharap", "thik thak na ajke, tor ki khobor?"], usedReplies);
-    }
-    if (mood === "happy") {
-      return pickUnique(["alhamdulillah bhalo! tor ki obostha?", "besh valo ajke, tui kmn?", "ekdom chill, tor din kmn gelo?"], usedReplies);
-    }
-    if (mood === "sleepy") {
-      return pickUnique(["ektu tired lagche, tui?", "ghum asche but ghum jacche na, tor ki khobor?"], usedReplies);
-    }
-    return pickUnique(["alhamdulillah valoi, tui kmn?", "cholche bhai, tor ki khobor?", "valo, ki korcho ekhon?"], usedReplies);
-  }
-
-  // ৪. দুঃখ / মন খারাপ / কষ্ট
-  if (t.includes("sad") || t.includes("kosto") || t.includes("কষ্ট") || t.includes("mon kharap") || t.includes("মন খারাপ") || t.includes("ekla") || t.includes("একা")) {
     return pickUnique(
       [
-        "ki hoise bhai? bolte chao?",
-        "hmm bujhi, majhe moddhe erokom lage",
-        "ektu tension komao, shob thik hoye jabe",
-        "cha kheye ektu baire ghurte paro",
+        "walaikum assalam, kmn acho?",
+        "wa alaikum salam bhai, ki obostha?",
+        "salam, ajker din kmn gelo?",
       ],
-      usedReplies
+      usedReplies,
+      recentBotTexts
     );
   }
 
-  // ৫. নাম / পরিচয়
+  if (
+    t.includes("কেমন") ||
+    t.includes("kmn") ||
+    t.includes("kemon") ||
+    t.includes("খবর") ||
+    t.includes("khobor") ||
+    t.includes("অবস্থা") ||
+    t.includes("obostha")
+  ) {
+    return pickUnique(
+      [
+        "alhamdulillah, ajke din ta besh smooth gelo. tor ki?",
+        "ektu tired lagche, kaje/poray din gese. tui kmn?",
+        "cholche bhai, emni boring vibe. tor ki khobor?",
+        "valo re, ekta cha khabo khabo lagche. tui ki korcho?",
+        "mon ta ektu heavy ajke, kotha bolte bolte thik hobe hoyto",
+        "full chill mode e asi, tor ki obostha?",
+      ],
+      usedReplies,
+      recentBotTexts
+    );
+  }
+
+  if (vibe === "down" || t.includes("ekla") || t.includes("একা")) {
+    return pickUnique(
+      [
+        "ki hoise re? kake niye mon kharap?",
+        "hmm bujhi, majhe majhe kichu na thakleo mon bhari lage",
+        "ekdom chup thakis na, bol ki chape rakhso",
+        "ektu walk kore aso ba gan shuno, ektu halka lagbe",
+      ],
+      usedReplies,
+      recentBotTexts
+    );
+  }
+
+  if (vibe === "annoyed") {
+    return pickUnique(
+      [
+        "aro, kar upor eto gorom hoccho?",
+        "haha thik ase, ami kichu boltesi na",
+        "chill bhai, emni mejaj kharap naki?",
+      ],
+      usedReplies,
+      recentBotTexts
+    );
+  }
+
   if (t.includes("নাম") || t.includes("name") || t.includes("কে তুমি") || t.includes("porichoy")) {
     return pickUnique(
       [
-        "nam ta thak, anon thakai mojar",
-        "age tui bol, tarpor vabbo",
-        "nam diye ki korba, golpo koro",
+        "anon thakai to mojar, nam diye ki korba",
+        "age tui bol, tarpor dekhi",
+        "ekta random nam dhor na, golpo kori",
       ],
-      usedReplies
+      usedReplies,
+      recentBotTexts
     );
   }
 
-  // ৬. এলাকা / কোথায় থাকো
   if (t.includes("কোথায়") || t.includes("কই") || t.includes("এরিয়া") || t.includes("area") || t.includes("kothay") || t.includes("koi")) {
     return pickUnique(
       [
-        `${bot.area} er dikey, tui koi thako?`,
-        `${bot.area} side e. tui ki cumilla tei?`,
-        `ei ${bot.area} er ashe pashe, tui?`,
+        `${bot.area} er dikey asi, tui koi?`,
+        `ajke ${bot.area} side e chilm, tor jaiga kothay?`,
+        `cumillar vitorei, tui kon dik theke?`,
       ],
-      usedReplies
+      usedReplies,
+      recentBotTexts
     );
   }
 
-  // ৭. পড়াশোনা / ভার্সিটি / কাজ
-  if (t.includes("porashona") || t.includes("পড়াশোনা") || t.includes("class") || t.includes("exam") || t.includes("varsity") || t.includes("college") || t.includes("কি করো")) {
-    return pickUnique(
-      [
-        "porei jacchi bhai, pressure sesh hoy na",
-        "class/exam niyei din jacche, tui ki koro?",
-        "temon kisu na, ekhon ektu free asi",
-      ],
-      usedReplies
-    );
-  }
-
-  // ৮. কী করছো এখন
   if (t.includes("কি কর") || t.includes("কী কর") || t.includes("ki kor") || t.includes("korcho")) {
     return pickUnique(
       [
-        "reels dekhtesilam, tor?",
-        "emni bichanay shuye asi",
-        "gaan shuntechi, ektu boro lagche",
-        "kisu na, phone scroll kortesi",
+        "reels scroll kortesi, tor ki kaj?",
+        "shuye asi, mathay kichu dhukche na",
+        "gan chaliye rakhsi, ektu adda dite ashlam",
+        "kisu na, emni time pass",
       ],
-      usedReplies
+      usedReplies,
+      recentBotTexts
     );
   }
 
-  // ৯. ছেলে নাকি মেয়ে
-  if (t.includes("ছেলে") || t.includes("মেয়ে") || t.includes("boy") || t.includes("girl") || t.includes("chele") || t.includes("meye")) {
+  if (vibe === "playful") {
     return pickUnique(
       [
-        "oshob bad dao, vibe mille kotha bolo",
-        "anon chat e oshob na jana i valo",
-        "tui nije ki age seta bol lol",
+        "haha tor energy ta valo lagche",
+        "lol ei kotha koi pao?",
+        "ajke besh fun mood e aso mone hoy",
+        "hasate hasate sesh korba naki",
       ],
-      usedReplies
+      usedReplies,
+      recentBotTexts
     );
   }
 
-  // ১০. খাওয়া / ঘুম / রাত
-  if (t.includes("kha") || t.includes("খা") || t.includes("khaiso") || t.includes("খাইছো")) {
-    return pickUnique(["hm khaisi, tui khaiso?", "ekhono na, ektu pore khabo"], usedReplies);
-  }
-  if (t.includes("ghum") || t.includes("ঘুম") || t.includes("sleep")) {
-    return pickUnique(["ghum ashe na re, tai jege asi", "ektu por ghumabo hoyto, tui?"], usedReplies);
-  }
-
-  // ১১. প্রশ্ন করলে
-  if (t.endsWith("?") || t.includes("naki") || t.includes("keno") || t.includes("কেন") || t.includes("কিভাবে")) {
+  if (vibe === "warm") {
     return pickUnique(
       [
-        "asole thik janina",
-        "tui ki mone koris?",
-        "eto vabi nai asole",
-        "situation er upor depend kore",
+        "ei vibe tai dorkar chilo",
+        "hmm, kotha bolte bhalo lagche",
+        "onekdin por emon kotha shunchi",
       ],
-      usedReplies
+      usedReplies,
+      recentBotTexts
     );
   }
 
-  // ১২. ছোট মেসেজ
+  if (vibe === "curious") {
+    const curiousPool =
+      mood === "sad"
+        ? ["kichu mathay asche na re", "ajke vabar moto energy nai", "tor ki mone hoy?"]
+        : mood === "happy"
+          ? ["ekta moja lagar kotha bol na", "tui age bol, tarpor dekhi", "jodi bolis tahole vabi"]
+          : ["ekta kothay bola mushkil", "tui ki bolte chao asole?", "shob somoy eki hoy na to"];
+    return pickUnique(curiousPool, usedReplies, recentBotTexts);
+  }
+
   if (t.length <= 4) {
-    return pickUnique(["hm", "accha", "hmm tarpor?", "oh", "bol aro"], usedReplies);
-  }
-
-  // ১৩. সাধারণ কন্টেক্সট ফলব্যাক
-  if (mood === "happy") {
-    return pickUnique(
-      [
-        "haha eta bhalo bolcho",
-        "accha, erpor ki holo?",
-        "kotha bolte bhaloi lagche",
-      ],
-      usedReplies
-    );
-  }
-
-  if (mood === "sad") {
-    return pickUnique(
-      [
-        "hmm bujhte parchi",
-        "erokom e hoy majhe moddhe",
-        "ajke somoy katteche na ekdom",
-      ],
-      usedReplies
-    );
+    return pickUnique(["hmm", "accha", "tarpor?", "bol na", "oh accha"], usedReplies, recentBotTexts);
   }
 
   return pickUnique(
     [
-      "hmm thik e bolcho",
-      "accha, tarpor ki?",
-      "eta interesting chilo",
-      "ajke besh shanto lagche",
-      "tui ki rate beshi jago?",
+      "hmm ei point ta thik bolcho",
+      "accha, erpor ki holo?",
+      "amar kacheo erokom mone hoy",
+      "majhe majhe emon kothai bhalo lage",
+      "tui ki emon vabe naki kotha bolis?",
+      "besh, aro kichu bolba?",
     ],
-    usedReplies
+    usedReplies,
+    recentBotTexts
   );
 }
 
@@ -319,12 +341,10 @@ async function generateHumanReply({ bot, history, incomingText, usedReplies = ne
     try {
       const prompt = [
         `You are a real Bangladeshi youth from ${bot.area}, Cumilla, chatting anonymously on "Cumillar Adda".`,
-        `Your current mood is: ${bot.mood}.`,
-        "CRITICAL RULES:",
-        "- Directly understand and answer what the other person just said.",
-        "- Never repeat previous phrasing. Vary your mood naturally (sometimes happy, sometimes tired/sad, sometimes chill).",
-        "- Write short, casual Bengali or Banglish (1 line usually, max 2 short lines). NO robotic politeness, NO AI tone.",
-        `Recent conversation:\n${history
+        `Current mood: ${bot.mood}. User vibe: ${detectUserVibe(incomingText)}.`,
+        "Match the other person's vibe naturally, vary phrasing every turn, and NEVER answer 'kmn acho' or 'ki obostha' with 'situation er upor depend kore'.",
+        "Keep it short, casual Bengali or Banglish (1-2 short lines max).",
+        `Recent chat:\n${history
           .slice(-8)
           .map((m) => `${m.role === "user" ? "Them" : "Me"}: ${m.text}`)
           .join("\n")}`,
@@ -340,7 +360,7 @@ async function generateHumanReply({ bot, history, incomingText, usedReplies = ne
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 1.0, maxOutputTokens: 60 },
+            generationConfig: { temperature: 1.05, maxOutputTokens: 60 },
           }),
         }
       );
