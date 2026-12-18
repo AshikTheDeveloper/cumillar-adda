@@ -14,9 +14,11 @@ import {
   SmilePlus,
 } from "lucide-react";
 
+const UNDER_CONSTRUCTION = true; // কাজ শেষ হলে false করে দিলেই আগের সাইট ফিরে আসবে
+
 const SOCKET_URL =
   import.meta.env.VITE_SOCKET_URL || "http://localhost:5000";
-const socket = io(SOCKET_URL);
+const socket = UNDER_CONSTRUCTION ? null : io(SOCKET_URL);
 
 const CUMILLA_AREAS = [
   "যেকোনো এলাকা",
@@ -52,6 +54,8 @@ const REACTIONS = [
   { key: "juta", emoji: "👞", label: "Juta" },
 ];
 
+const REACTION_MAP = Object.fromEntries(REACTIONS.map((r) => [r.key, r.emoji]));
+
 const createMsgId = () =>
   `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -71,6 +75,8 @@ export default function App() {
   const chatScrollRef = useRef(null);
 
   useEffect(() => {
+    if (!socket) return;
+
     socket.on("online_count", (count) => {
       setOnlineCount(count);
     });
@@ -141,8 +147,44 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (UNDER_CONSTRUCTION) return;
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  if (UNDER_CONSTRUCTION) {
+    return (
+      <div className="relative min-h-screen bg-[#050915] flex flex-col items-center justify-center p-4 font-sans text-slate-100 overflow-hidden selection:bg-indigo-500/30 selection:text-sky-200">
+        <div className="pointer-events-none fixed inset-0 overflow-hidden">
+          <div className="absolute -top-24 -left-20 w-80 h-80 rounded-full bg-sky-500/15 blur-3xl" />
+          <div className="absolute -bottom-24 -right-20 w-80 h-80 rounded-full bg-indigo-500/20 blur-3xl" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.12),transparent_60%)]" />
+        </div>
+
+        <div className="relative z-10 w-full max-w-md bg-slate-900/85 backdrop-blur-2xl rounded-3xl border border-indigo-400/20 p-7 text-center shadow-2xl shadow-indigo-950/70 space-y-4">
+          <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-500 via-sky-500 to-emerald-400 flex items-center justify-center text-slate-950 shadow-lg shadow-indigo-500/25">
+            <Sparkles className="w-7 h-7 stroke-[2.2]" />
+          </div>
+
+          <span className="inline-block text-xs font-medium px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/25">
+            Under Construction
+          </span>
+
+          <h1 className="text-2xl font-bold text-white">
+            Cumillar Adda আপাতত বন্ধ আছে
+          </h1>
+
+          <p className="text-sm text-slate-400 leading-relaxed">
+            সাইটের আপডেট ও নতুন ফিচারের কাজ চলছে। কোনো চ্যাট বা ফিচার আপাতত সক্রিয় নেই—খুব শীঘ্রই ফিরে আসছি।
+          </p>
+
+          <div className="pt-3 text-xs text-slate-500 border-t border-white/10 flex items-center justify-between">
+            <span>Anonymous • কুমিল্লা</span>
+            <span>Maintenance Mode</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const handleChatScroll = (e) => {
     setScrollOffset(e.currentTarget.scrollTop);
@@ -156,6 +198,7 @@ export default function App() {
   };
 
   const startChat = () => {
+    if (!socket) return;
     if (roomId) socket.emit("leave_room", roomId);
     resetChatState();
     setStatus("waiting");
@@ -163,7 +206,7 @@ export default function App() {
   };
 
   const leaveChat = () => {
-    if (roomId) socket.emit("leave_room", roomId);
+    if (socket && roomId) socket.emit("leave_room", roomId);
     setRoomId(null);
     setStatus("idle");
     resetChatState();
@@ -171,7 +214,7 @@ export default function App() {
 
   const sendMessage = (e) => {
     e.preventDefault();
-    if (!input.trim() || !roomId) return;
+    if (!socket || !input.trim() || !roomId) return;
 
     const id = createMsgId();
     const replyPayload = replyTo
@@ -224,7 +267,7 @@ export default function App() {
       })
     );
 
-    if (roomId) {
+    if (socket && roomId) {
       socket.emit("send_reaction", {
         roomId,
         messageId,
@@ -238,226 +281,83 @@ export default function App() {
     <div className="relative min-h-screen bg-[#050915] flex flex-col items-center justify-center p-3 sm:p-6 font-sans text-slate-100 overflow-hidden selection:bg-indigo-500/30 selection:text-sky-200">
       <style>{`
         @keyframes softFloatSlow {
-          0%, 100% {
-            transform: translate3d(0px, 0px, 0px) scale(1);
-          }
-          50% {
-            transform: translate3d(18px, -20px, 0px) scale(1.06);
-          }
+          0%, 100% { transform: translate3d(0px, 0px, 0px) scale(1); }
+          50% { transform: translate3d(18px, -20px, 0px) scale(1.06); }
         }
         @keyframes softFloatReverse {
-          0%, 100% {
-            transform: translate3d(0px, 0px, 0px) scale(1);
-          }
-          50% {
-            transform: translate3d(-18px, 16px, 0px) scale(1.05);
-          }
+          0%, 100% { transform: translate3d(0px, 0px, 0px) scale(1); }
+          50% { transform: translate3d(-18px, 16px, 0px) scale(1.05); }
         }
         @keyframes moonFloat {
-          0%, 100% {
-            transform: translate3d(0px, 0px, 0px) rotate(-6deg);
-          }
-          50% {
-            transform: translate3d(-8px, 10px, 0px) rotate(4deg);
-          }
+          0%, 100% { transform: translate3d(0px, 0px, 0px) rotate(-6deg); }
+          50% { transform: translate3d(-8px, 10px, 0px) rotate(4deg); }
         }
         @keyframes planetFloat {
-          0%, 100% {
-            transform: translate3d(0px, 0px, 0px) rotate(-5deg);
-          }
-          50% {
-            transform: translate3d(-10px, 12px, 0px) rotate(5deg);
-          }
+          0%, 100% { transform: translate3d(0px, 0px, 0px) rotate(-5deg); }
+          50% { transform: translate3d(-10px, 12px, 0px) rotate(5deg); }
         }
         @keyframes satelliteDrift {
-          0% {
-            transform: translate3d(-12px, 10px, 0px) rotate(-14deg);
-          }
-          50% {
-            transform: translate3d(18px, -14px, 0px) rotate(-4deg);
-          }
-          100% {
-            transform: translate3d(-12px, 10px, 0px) rotate(-14deg);
-          }
+          0% { transform: translate3d(-12px, 10px, 0px) rotate(-14deg); }
+          50% { transform: translate3d(18px, -14px, 0px) rotate(-4deg); }
+          100% { transform: translate3d(-12px, 10px, 0px) rotate(-14deg); }
         }
         @keyframes meteorCrashA {
-          0% {
-            opacity: 0;
-            transform: translate3d(-65px, -65px, 0px) rotate(36deg) scale(0.88);
-          }
-          12% {
-            opacity: 0.9;
-          }
-          58% {
-            opacity: 0.95;
-            transform: translate3d(78px, 78px, 0px) rotate(36deg) scale(1);
-          }
-          68% {
-            opacity: 0;
-            transform: translate3d(84px, 84px, 0px) rotate(36deg) scale(1.06);
-          }
-          100% {
-            opacity: 0;
-            transform: translate3d(84px, 84px, 0px) rotate(36deg) scale(1.06);
-          }
+          0% { opacity: 0; transform: translate3d(-65px, -65px, 0px) rotate(36deg) scale(0.88); }
+          12% { opacity: 0.9; }
+          58% { opacity: 0.95; transform: translate3d(78px, 78px, 0px) rotate(36deg) scale(1); }
+          68%, 100% { opacity: 0; transform: translate3d(84px, 84px, 0px) rotate(36deg) scale(1.06); }
         }
         @keyframes impactRingA {
-          0%, 56% {
-            opacity: 0;
-            transform: translate3d(0px, 0px, 0px) scale(0.25);
-          }
-          64% {
-            opacity: 0.75;
-          }
-          86% {
-            opacity: 0;
-            transform: translate3d(0px, 0px, 0px) scale(1.85);
-          }
-          100% {
-            opacity: 0;
-            transform: translate3d(0px, 0px, 0px) scale(1.85);
-          }
+          0%, 56% { opacity: 0; transform: translate3d(0px, 0px, 0px) scale(0.25); }
+          64% { opacity: 0.75; }
+          86%, 100% { opacity: 0; transform: translate3d(0px, 0px, 0px) scale(1.85); }
         }
         @keyframes craterGlowA {
-          0%, 56% {
-            opacity: 0;
-            transform: scale(0.7);
-          }
-          65% {
-            opacity: 0.55;
-            transform: scale(1.05);
-          }
-          92% {
-            opacity: 0.12;
-            transform: scale(1);
-          }
-          100% {
-            opacity: 0;
-            transform: scale(0.95);
-          }
+          0%, 56% { opacity: 0; transform: scale(0.7); }
+          65% { opacity: 0.55; transform: scale(1.05); }
+          92% { opacity: 0.12; transform: scale(1); }
+          100% { opacity: 0; transform: scale(0.95); }
         }
         @keyframes meteorCrashB {
-          0%, 42% {
-            opacity: 0;
-            transform: translate3d(70px, -60px, 0px) rotate(-36deg) scale(0.85);
-          }
-          52% {
-            opacity: 0.85;
-          }
-          84% {
-            opacity: 0.9;
-            transform: translate3d(-68px, 68px, 0px) rotate(-36deg) scale(1);
-          }
-          92% {
-            opacity: 0;
-            transform: translate3d(-74px, 74px, 0px) rotate(-36deg) scale(1.05);
-          }
-          100% {
-            opacity: 0;
-            transform: translate3d(-74px, 74px, 0px) rotate(-36deg) scale(1.05);
-          }
+          0%, 42% { opacity: 0; transform: translate3d(70px, -60px, 0px) rotate(-36deg) scale(0.85); }
+          52% { opacity: 0.85; }
+          84% { opacity: 0.9; transform: translate3d(-68px, 68px, 0px) rotate(-36deg) scale(1); }
+          92%, 100% { opacity: 0; transform: translate3d(-74px, 74px, 0px) rotate(-36deg) scale(1.05); }
         }
         @keyframes impactRingB {
-          0%, 82% {
-            opacity: 0;
-            transform: scale(0.25);
-          }
-          88% {
-            opacity: 0.7;
-          }
-          100% {
-            opacity: 0;
-            transform: scale(1.75);
-          }
+          0%, 82% { opacity: 0; transform: scale(0.25); }
+          88% { opacity: 0.7; }
+          100% { opacity: 0; transform: scale(1.75); }
         }
         @keyframes subtleImpactTremor {
-          0%, 56%, 68%, 82%, 94%, 100% {
-            transform: translate3d(0px, 0px, 0px);
-          }
-          59% {
-            transform: translate3d(-1.5px, 1.5px, 0px);
-          }
-          62% {
-            transform: translate3d(1.5px, -1px, 0px);
-          }
-          85% {
-            transform: translate3d(1.5px, 1.2px, 0px);
-          }
-          88% {
-            transform: translate3d(-1.2px, -1px, 0px);
-          }
+          0%, 56%, 68%, 82%, 94%, 100% { transform: translate3d(0px, 0px, 0px); }
+          59% { transform: translate3d(-1.5px, 1.5px, 0px); }
+          62% { transform: translate3d(1.5px, -1px, 0px); }
+          85% { transform: translate3d(1.5px, 1.2px, 0px); }
+          88% { transform: translate3d(-1.2px, -1px, 0px); }
         }
         @keyframes starTwinkle {
-          0%, 100% {
-            opacity: 0.35;
-            transform: scale(0.9);
-          }
-          50% {
-            opacity: 0.95;
-            transform: scale(1.25);
-          }
+          0%, 100% { opacity: 0.35; transform: scale(0.9); }
+          50% { opacity: 0.95; transform: scale(1.25); }
         }
         @keyframes msgPopIn {
-          0% {
-            opacity: 0;
-            transform: translateY(8px) scale(0.98);
-          }
-          100% {
-            opacity: 1;
-            transform: translateY(0px) scale(1);
-          }
+          0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+          100% { opacity: 1; transform: translateY(0px) scale(1); }
         }
-        .animate-ambient-blue {
-          animation: softFloatSlow 12s ease-in-out infinite;
-        }
-        .animate-ambient-indigo {
-          animation: softFloatReverse 14s ease-in-out infinite;
-        }
-        .animate-moon {
-          animation: moonFloat 15s ease-in-out infinite;
-          will-change: transform;
-        }
-        .animate-planet {
-          animation: planetFloat 14s ease-in-out infinite;
-          will-change: transform;
-        }
-        .animate-satellite {
-          animation: satelliteDrift 18s ease-in-out infinite;
-          will-change: transform;
-        }
-        .animate-meteor-a {
-          animation: meteorCrashA 11s cubic-bezier(0.35, 0.05, 0.7, 0.9) infinite;
-          will-change: transform, opacity;
-        }
-        .animate-impact-ring-a {
-          animation: impactRingA 11s ease-out infinite;
-          will-change: transform, opacity;
-        }
-        .animate-crater-glow-a {
-          animation: craterGlowA 11s ease-out infinite;
-          will-change: transform, opacity;
-        }
-        .animate-meteor-b {
-          animation: meteorCrashB 14s cubic-bezier(0.35, 0.05, 0.7, 0.9) infinite;
-          will-change: transform, opacity;
-        }
-        .animate-impact-ring-b {
-          animation: impactRingB 14s ease-out infinite;
-          will-change: transform, opacity;
-        }
-        .animate-cosmic-tremor {
-          animation: subtleImpactTremor 11s ease-in-out infinite;
-          will-change: transform;
-        }
-        .animate-star-slow {
-          animation: starTwinkle 4.5s ease-in-out infinite;
-        }
-        .animate-star-slower {
-          animation: starTwinkle 7s ease-in-out infinite;
-        }
-        .animate-msg-pop {
-          animation: msgPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
+        .animate-ambient-blue { animation: softFloatSlow 12s ease-in-out infinite; }
+        .animate-ambient-indigo { animation: softFloatReverse 14s ease-in-out infinite; }
+        .animate-moon { animation: moonFloat 15s ease-in-out infinite; will-change: transform; }
+        .animate-planet { animation: planetFloat 14s ease-in-out infinite; will-change: transform; }
+        .animate-satellite { animation: satelliteDrift 18s ease-in-out infinite; will-change: transform; }
+        .animate-meteor-a { animation: meteorCrashA 11s cubic-bezier(0.35, 0.05, 0.7, 0.9) infinite; will-change: transform, opacity; }
+        .animate-impact-ring-a { animation: impactRingA 11s ease-out infinite; will-change: transform, opacity; }
+        .animate-crater-glow-a { animation: craterGlowA 11s ease-out infinite; will-change: transform, opacity; }
+        .animate-meteor-b { animation: meteorCrashB 14s cubic-bezier(0.35, 0.05, 0.7, 0.9) infinite; will-change: transform, opacity; }
+        .animate-impact-ring-b { animation: impactRingB 14s ease-out infinite; will-change: transform, opacity; }
+        .animate-cosmic-tremor { animation: subtleImpactTremor 11s ease-in-out infinite; will-change: transform; }
+        .animate-star-slow { animation: starTwinkle 4.5s ease-in-out infinite; }
+        .animate-star-slower { animation: starTwinkle 7s ease-in-out infinite; }
+        .animate-msg-pop { animation: msgPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
       `}</style>
 
       {/* Outer Night Sky Glows */}
@@ -483,7 +383,7 @@ export default function App() {
                 <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
                 <span>Anonymous • কুমিল্লা</span>
                 <span className="text-sky-300 font-medium">
-                  • {typeof onlineCount === "number" ? Math.max(onlineCount, 16) : 16} জন active
+                  - {typeof onlineCount === "number" ? onlineCount : 0} জন active
                 </span>
               </p>
             </div>
@@ -591,7 +491,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Chatting / Left Screen with Scroll-Responsive Space & Meteor Impacts */}
+        {/* Chatting / Left Screen */}
         {(status === "chatting" || status === "left") && (
           <>
             <div
@@ -614,26 +514,11 @@ export default function App() {
                   <div className="animate-ambient-blue absolute -top-4 left-2 w-56 h-56 rounded-full bg-sky-500/15 blur-3xl" />
                   <div className="animate-ambient-indigo absolute top-28 right-2 w-60 h-60 rounded-full bg-indigo-500/20 blur-3xl" />
 
-                  <svg
-                    viewBox="0 0 360 420"
-                    className="absolute top-0 left-0 w-full h-[380px] opacity-30"
-                    fill="none"
-                  >
-                    <polyline
-                      points="38,76 92,52 142,88 184,62"
-                      stroke="rgba(165, 180, 252, 0.35)"
-                      strokeWidth="0.9"
-                      strokeDasharray="2 3"
-                    />
-                    <polyline
-                      points="75,250 138,225 186,270"
-                      stroke="rgba(125, 211, 252, 0.3)"
-                      strokeWidth="0.9"
-                      strokeDasharray="2 3"
-                    />
+                  <svg viewBox="0 0 360 420" className="absolute top-0 left-0 w-full h-[380px] opacity-30" fill="none">
+                    <polyline points="38,76 92,52 142,88 184,62" stroke="rgba(165, 180, 252, 0.35)" strokeWidth="0.9" strokeDasharray="2 3" />
+                    <polyline points="75,250 138,225 186,270" stroke="rgba(125, 211, 252, 0.3)" strokeWidth="0.9" strokeDasharray="2 3" />
                   </svg>
 
-                  {/* Large Meteor A + Impact Ripple & Crater Glow */}
                   <div className="absolute top-28 left-24">
                     <div className="animate-crater-glow-a w-20 h-20 rounded-full bg-indigo-500/20 blur-xl" />
                     <div className="animate-impact-ring-a absolute inset-2 rounded-full border border-sky-300/50 shadow-[0_0_16px_rgba(125,211,252,0.35)]" />
@@ -643,7 +528,6 @@ export default function App() {
                     <div className="w-5 h-5 rounded-full bg-gradient-to-br from-sky-200 via-indigo-400 to-slate-800 shadow-[0_0_16px_rgba(129,140,248,0.85)] border border-sky-100/40" />
                   </div>
 
-                  {/* Large Meteor B + Impact Ripple */}
                   <div className="absolute top-64 right-14">
                     <div className="animate-impact-ring-b w-16 h-16 rounded-full border border-indigo-300/45 shadow-[0_0_14px_rgba(165,180,252,0.3)]" />
                   </div>
@@ -652,157 +536,38 @@ export default function App() {
                     <div className="w-14 h-1 bg-gradient-to-l from-transparent via-sky-400/50 to-indigo-200 rounded-full ml-[-3px]" />
                   </div>
 
-                  <span className="animate-star-slow absolute top-14 left-9 w-1.5 h-1.5 rounded-full bg-sky-200/85 shadow-[0_0_6px_rgba(186,230,253,0.85)]" />
+                  <span className="animate-star-slow absolute top-14 left-9 w-1.5 h-1.5 rounded-full bg-sky-200/85" />
                   <span className="animate-star-slower absolute top-20 left-36 w-1 h-1 rounded-full bg-indigo-200/85" />
                   <span className="animate-star-slow absolute top-40 left-24 w-1.5 h-1.5 rounded-full bg-white/80" />
                   <span className="animate-star-slower absolute top-64 left-12 w-1.5 h-1.5 rounded-full bg-indigo-300/80" />
                   <span className="animate-star-slow absolute top-72 right-1/3 w-1 h-1 rounded-full bg-sky-200/80" />
 
-                  {/* Crescent Moon */}
-                  <svg
-                    viewBox="0 0 80 80"
-                    className="animate-moon absolute top-5 right-4 w-12 h-12 opacity-65"
-                    fill="none"
-                  >
-                    <path
-                      d="M52 16C37.64 16 26 27.64 26 42C26 56.36 37.64 68 52 68C57.62 68 62.82 66.22 67.06 63.18C56.86 61.78 49 53.04 49 42.5C49 31.96 56.86 23.22 67.06 21.82C62.82 18.78 57.62 16 52 16Z"
-                      fill="url(#crescentGrad)"
-                    />
+                  <svg viewBox="0 0 80 80" className="animate-moon absolute top-5 right-4 w-12 h-12 opacity-65" fill="none">
+                    <path d="M52 16C37.64 16 26 27.64 26 42C26 56.36 37.64 68 52 68C57.62 68 62.82 66.22 67.06 63.18C56.86 61.78 49 53.04 49 42.5C49 31.96 56.86 23.22 67.06 21.82C62.82 18.78 57.62 16 52 16Z" fill="url(#crescentGrad)" />
                     <defs>
-                      <linearGradient
-                        id="crescentGrad"
-                        x1="26"
-                        y1="16"
-                        x2="67"
-                        y2="68"
-                        gradientUnits="userSpaceOnUse"
-                      >
+                      <linearGradient id="crescentGrad" x1="26" y1="16" x2="67" y2="68" gradientUnits="userSpaceOnUse">
                         <stop stopColor="#E0F2FE" stopOpacity="0.95" />
                         <stop offset="1" stopColor="#818CF8" stopOpacity="0.65" />
                       </linearGradient>
                     </defs>
                   </svg>
 
-                  {/* Ringed Planet */}
-                  <svg
-                    viewBox="0 0 120 100"
-                    className="animate-planet absolute top-28 right-3 w-20 h-16 opacity-60"
-                    fill="none"
-                  >
+                  <svg viewBox="0 0 120 100" className="animate-planet absolute top-28 right-3 w-20 h-16 opacity-60" fill="none">
                     <circle cx="60" cy="50" r="18" fill="url(#planetGrad)" />
-                    <ellipse
-                      cx="60"
-                      cy="50"
-                      rx="36"
-                      ry="9.5"
-                      transform="rotate(-20 60 50)"
-                      stroke="rgba(165, 180, 252, 0.75)"
-                      strokeWidth="1.5"
-                    />
+                    <ellipse cx="60" cy="50" rx="36" ry="9.5" transform="rotate(-20 60 50)" stroke="rgba(165, 180, 252, 0.75)" strokeWidth="1.5" />
                     <defs>
-                      <linearGradient
-                        id="planetGrad"
-                        x1="42"
-                        y1="32"
-                        x2="78"
-                        y2="68"
-                        gradientUnits="userSpaceOnUse"
-                      >
+                      <linearGradient id="planetGrad" x1="42" y1="32" x2="78" y2="68" gradientUnits="userSpaceOnUse">
                         <stop stopColor="#818CF8" stopOpacity="0.95" />
                         <stop offset="1" stopColor="#38BDF8" stopOpacity="0.75" />
                       </linearGradient>
                     </defs>
                   </svg>
 
-                  {/* Satellite */}
-                  <svg
-                    viewBox="0 0 130 80"
-                    className="animate-satellite absolute top-56 left-3 w-28 h-16 opacity-65"
-                    fill="none"
-                  >
-                    <rect
-                      x="10"
-                      y="31"
-                      width="26"
-                      height="14"
-                      rx="2"
-                      stroke="rgba(125, 211, 252, 0.85)"
-                      strokeWidth="1.4"
-                      fill="rgba(56, 189, 248, 0.2)"
-                    />
-                    <line
-                      x1="19"
-                      y1="31"
-                      x2="19"
-                      y2="45"
-                      stroke="rgba(125, 211, 252, 0.55)"
-                      strokeWidth="1"
-                    />
-                    <line
-                      x1="28"
-                      y1="31"
-                      x2="28"
-                      y2="45"
-                      stroke="rgba(125, 211, 252, 0.55)"
-                      strokeWidth="1"
-                    />
-                    <rect
-                      x="44"
-                      y="28"
-                      width="24"
-                      height="20"
-                      rx="3.5"
-                      stroke="rgba(199, 210, 254, 0.9)"
-                      strokeWidth="1.5"
-                      fill="rgba(99, 102, 241, 0.3)"
-                    />
-                    <circle
-                      cx="56"
-                      cy="38"
-                      r="4.5"
-                      stroke="rgba(125, 211, 252, 0.85)"
-                      strokeWidth="1.3"
-                    />
-                    <rect
-                      x="76"
-                      y="31"
-                      width="26"
-                      height="14"
-                      rx="2"
-                      stroke="rgba(125, 211, 252, 0.85)"
-                      strokeWidth="1.4"
-                      fill="rgba(56, 189, 248, 0.2)"
-                    />
-                    <line
-                      x1="85"
-                      y1="31"
-                      x2="85"
-                      y2="45"
-                      stroke="rgba(125, 211, 252, 0.55)"
-                      strokeWidth="1"
-                    />
-                    <line
-                      x1="94"
-                      y1="31"
-                      x2="94"
-                      y2="45"
-                      stroke="rgba(125, 211, 252, 0.55)"
-                      strokeWidth="1"
-                    />
-                    <line
-                      x1="56"
-                      y1="28"
-                      x2="56"
-                      y2="15"
-                      stroke="rgba(165, 180, 252, 0.85)"
-                      strokeWidth="1.4"
-                    />
-                    <circle
-                      cx="56"
-                      cy="13"
-                      r="2.5"
-                      fill="rgba(125, 211, 252, 0.95)"
-                    />
+                  <svg viewBox="0 0 130 80" className="animate-satellite absolute top-56 left-3 w-28 h-16 opacity-65" fill="none">
+                    <rect x="10" y="31" width="26" height="14" rx="2" stroke="rgba(125, 211, 252, 0.85)" strokeWidth="1.4" fill="rgba(56, 189, 248, 0.2)" />
+                    <rect x="44" y="28" width="24" height="20" rx="3.5" stroke="rgba(199, 210, 254, 0.9)" strokeWidth="1.5" fill="rgba(99, 102, 241, 0.3)" />
+                    <circle cx="56" cy="38" r="4.5" stroke="rgba(125, 211, 252, 0.85)" strokeWidth="1.3" />
+                    <rect x="76" y="31" width="26" height="14" rx="2" stroke="rgba(125, 211, 252, 0.85)" strokeWidth="1.4" fill="rgba(56, 189, 248, 0.2)" />
                   </svg>
                 </div>
               </div>
@@ -863,48 +628,35 @@ export default function App() {
                     )}
 
                     <div
-                      className={`flex items-center gap-1.5 max-w-[85%] ${
+                      className={`flex items-center gap-1.5 max-w-[82%] ${
                         isMe ? "flex-row-reverse" : "flex-row"
                       }`}
                     >
                       <div
-                        className={`px-3.5 py-2.5 rounded-2xl text-sm shadow-md ${
+                        className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed break-words ${
                           isMe
-                            ? "bg-gradient-to-br from-emerald-500 to-teal-500 text-slate-950 font-medium rounded-br-sm shadow-emerald-950/40"
-                            : "bg-slate-800/85 backdrop-blur-md text-slate-100 border border-indigo-300/20 rounded-bl-sm shadow-indigo-950/30"
+                            ? "bg-gradient-to-br from-indigo-500 to-sky-500 text-slate-950 font-medium rounded-br-sm shadow-md shadow-indigo-950/50"
+                            : "bg-slate-800/90 text-slate-100 border border-white/10 rounded-bl-sm shadow-sm backdrop-blur-sm"
                         }`}
                       >
                         {m.replyTo && (
                           <div
-                            className={`mb-1.5 px-2.5 py-1.5 rounded-xl text-xs border-l-2 ${
+                            className={`mb-1.5 px-2.5 py-1 rounded-xl text-[11px] border-l-2 ${
                               isMe
-                                ? "bg-slate-950/20 border-slate-950/60 text-slate-950"
-                                : "bg-slate-950/55 border-sky-400 text-slate-300"
+                                ? "bg-slate-950/20 border-slate-950/60 text-slate-950/90"
+                                : "bg-slate-950/50 border-sky-400 text-slate-300"
                             }`}
                           >
-                            <p className="text-[10px] font-semibold opacity-80">
-                              {m.replyTo.sender === "me"
-                                ? "নিজের মেসেজ"
-                                : partnerArea || "অপর প্রান্ত"}
-                            </p>
-                            <p className="truncate max-w-[190px]">
-                              {m.replyTo.text}
-                            </p>
+                            <span className="font-semibold block">
+                              {m.replyTo.sender === "me" ? "নিজের মেসেজ" : "অপরিচিত"}
+                            </span>
+                            <span className="line-clamp-1">{m.replyTo.text}</span>
                           </div>
                         )}
-
-                        <p className="leading-relaxed break-words">{m.text}</p>
+                        <span>{m.text}</span>
                       </div>
 
-                      <div className="flex items-center gap-1 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => setReplyTo(m)}
-                          title="রিপ্লাই দাও"
-                          className="p-1.5 rounded-lg bg-slate-900/80 hover:bg-indigo-500/25 border border-white/10 text-slate-300 hover:text-sky-300 transition cursor-pointer"
-                        >
-                          <Reply className="w-3.5 h-3.5" />
-                        </button>
+                      <div className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition flex items-center gap-0.5 shrink-0">
                         <button
                           type="button"
                           onClick={() =>
@@ -912,42 +664,43 @@ export default function App() {
                               prev === m.id ? null : m.id
                             )
                           }
-                          title="রিঅ্যাকশন দাও"
-                          className="p-1.5 rounded-lg bg-slate-900/80 hover:bg-indigo-500/25 border border-white/10 text-slate-300 hover:text-sky-300 transition cursor-pointer"
+                          title="Reaction"
+                          className="p-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-white/10 cursor-pointer"
                         >
                           <SmilePlus className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setReplyTo(m)}
+                          title="Reply"
+                          className="p-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-white/10 cursor-pointer"
+                        >
+                          <Reply className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
 
                     {activeReactions.length > 0 && (
                       <div
-                        className={`mt-1 flex flex-wrap items-center gap-1 ${
-                          isMe ? "justify-end pr-1" : "justify-start pl-1"
+                        className={`mt-1 flex flex-wrap gap-1 ${
+                          isMe ? "justify-end" : "justify-start"
                         }`}
                       >
                         {activeReactions.map(([key, actors]) => {
-                          const meta = REACTIONS.find((r) => r.key === key);
-                          if (!meta) return null;
                           const reactedByMe = actors.includes("me");
                           return (
                             <button
                               key={key}
                               type="button"
                               onClick={() => toggleReaction(m.id, key)}
-                              title={meta.label}
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs border transition cursor-pointer ${
+                              className={`px-1.5 py-0.5 rounded-full text-[11px] flex items-center gap-1 border cursor-pointer ${
                                 reactedByMe
                                   ? "bg-indigo-500/25 border-sky-400/50 text-sky-200"
-                                  : "bg-slate-900/85 border-white/10 text-slate-200 hover:bg-slate-800"
+                                  : "bg-slate-900/80 border-white/10 text-slate-300"
                               }`}
                             >
-                              <span>{meta.emoji}</span>
-                              {actors.length > 1 && (
-                                <span className="text-[10px] font-semibold">
-                                  {actors.length}
-                                </span>
-                              )}
+                              <span>{REACTION_MAP[key] || "👍"}</span>
+                              <span>{actors.length}</span>
                             </button>
                           );
                         })}
@@ -958,94 +711,89 @@ export default function App() {
               })}
 
               {status === "left" && (
-                <div className="relative z-10 flex flex-col items-center justify-center py-6 space-y-3 animate-msg-pop">
-                  <span className="text-xs bg-rose-500/10 text-rose-300 px-3.5 py-1.5 rounded-full border border-rose-400/20 font-medium">
-                    অপর পাশের ব্যক্তি চ্যাট ছেড়ে চলে গেছে।
-                  </span>
+                <div className="relative z-10 bg-slate-900/85 border border-white/10 rounded-2xl p-4 text-center space-y-3 my-2 backdrop-blur-sm animate-msg-pop">
+                  <p className="text-sm font-medium text-slate-200">
+                    অপরিচিত ব্যক্তি চ্যাট ছেড়ে চলে গেছেন।
+                  </p>
                   <button
                     onClick={startChat}
-                    className="px-5 py-2 bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-400 hover:from-indigo-400 hover:via-sky-400 hover:to-emerald-300 text-slate-950 text-xs font-bold rounded-xl shadow-md transition cursor-pointer flex items-center gap-1.5"
+                    className="px-5 py-2 bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-400 hover:from-indigo-400 hover:via-sky-400 hover:to-emerald-300 text-slate-950 text-sm font-semibold rounded-xl transition cursor-pointer inline-flex items-center gap-1.5 shadow-md shadow-indigo-500/20"
                   >
-                    <SkipForward className="w-3.5 h-3.5" />
-                    নতুন কারো সাথে চ্যাট করো
+                    <SkipForward className="w-4 h-4" />
+                    নতুন কাউকে খোঁজো
                   </button>
                 </div>
               )}
-
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Reply Preview + Input Footer */}
-            <div className="relative z-20 p-3 bg-slate-900/90 border-t border-white/10 space-y-2">
-              {replyTo && status === "chatting" && (
-                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-indigo-500/10 border border-indigo-400/25 text-xs">
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-semibold text-sky-300">
-                      রিপ্লাই দিচ্ছ:{" "}
-                      {replyTo.sender === "me"
-                        ? "নিজের মেসেজে"
-                        : partnerArea || "অপর প্রান্তের মেসেজে"}
-                    </p>
-                    <p className="text-slate-300 truncate">{replyTo.text}</p>
+            {status === "chatting" && (
+              <div className="relative z-20 bg-slate-900/95 border-t border-white/10">
+                {replyTo && (
+                  <div className="px-3 pt-2.5 flex items-center justify-between gap-2 text-xs text-slate-300">
+                    <div className="px-3 py-1.5 rounded-xl bg-slate-950/80 border-l-2 border-sky-400 flex-1 min-w-0">
+                      <span className="text-[10px] text-sky-300 font-semibold block">
+                        Replying to{" "}
+                        {replyTo.sender === "me" ? "নিজের মেসেজ" : "অপরিচিত"}
+                      </span>
+                      <span className="truncate block">{replyTo.text}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setReplyTo(null)}
+                      className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
                   </div>
+                )}
+
+                <form
+                  onSubmit={sendMessage}
+                  className="p-3 flex items-center gap-2"
+                >
                   <button
                     type="button"
-                    onClick={() => setReplyTo(null)}
-                    className="p-1 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer shrink-0"
+                    onClick={startChat}
+                    title="Next stranger"
+                    className="p-2.5 rounded-xl bg-white/5 hover:bg-indigo-500/15 text-slate-300 hover:text-sky-300 border border-white/10 transition cursor-pointer"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <SkipForward className="w-4 h-4" />
                   </button>
-                </div>
-              )}
-
-              <form onSubmit={sendMessage} className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={startChat}
-                  title="নতুন পার্টনার"
-                  className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition cursor-pointer shrink-0"
-                >
-                  <SkipForward className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={leaveChat}
-                  title="চ্যাট বন্ধ করো"
-                  className="p-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/20 text-rose-300 transition cursor-pointer shrink-0"
-                >
-                  <Square className="w-4 h-4 fill-current" />
-                </button>
-
-                <input
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  disabled={status === "left"}
-                  placeholder={
-                    status === "left"
-                      ? "চ্যাট শেষ হয়েছে"
-                      : replyTo
-                      ? "রিপ্লাই লেখো..."
-                      : "মেসেজ লেখো..."
-                  }
-                  className="flex-1 min-w-0 bg-slate-950/70 border border-indigo-400/15 text-slate-100 placeholder:text-slate-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-sky-400/50 disabled:opacity-60 transition"
-                />
-
-                <button
-                  type="submit"
-                  disabled={status === "left" || !input.trim()}
-                  className="p-2.5 rounded-xl bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-400 hover:from-indigo-400 hover:via-sky-400 hover:to-emerald-300 disabled:from-slate-700 disabled:to-slate-700 disabled:text-slate-400 text-slate-950 transition cursor-pointer shrink-0 shadow-md"
-                >
-                  <Send className="w-4 h-4 stroke-[2.2]" />
-                </button>
-              </form>
-            </div>
+                  <button
+                    type="button"
+                    onClick={leaveChat}
+                    title="Stop chat"
+                    className="p-2.5 rounded-xl bg-white/5 hover:bg-rose-500/15 text-slate-300 hover:text-rose-300 border border-white/10 transition cursor-pointer"
+                  >
+                    <Square className="w-4 h-4" />
+                  </button>
+                  <input
+                    type="text"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="মেসেজ লেখো..."
+                    className="flex-1 bg-slate-950/75 text-slate-100 placeholder-slate-500 text-sm rounded-xl px-3.5 py-2.5 border border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-sky-400/50 transition"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!input.trim()}
+                    className="p-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-sky-500 hover:from-indigo-400 hover:to-sky-400 disabled:opacity-40 text-slate-950 transition cursor-pointer shadow-md shadow-indigo-500/20"
+                  >
+                    <Send className="w-4 h-4" />
+                  </button>
+                </form>
+              </div>
+            )}
           </>
         )}
-      </div>
 
-      <p className="relative z-10 text-[11px] text-slate-500 mt-3 text-center">
-        Cumillar Adda • Made for Cumilla
-      </p>
+        {/* Footer */}
+        <footer className="relative z-20 px-4 py-2 bg-slate-950/90 border-t border-white/10 text-[11px] text-slate-500 flex items-center justify-between">
+          <span>Cumillar Adda • Made with ❤️</span>
+          <span>Powered by Netlify</span>
+        </footer>
+      </div>
     </div>
   );
 }
