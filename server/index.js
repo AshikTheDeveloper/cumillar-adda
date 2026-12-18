@@ -68,6 +68,19 @@ const scheduleSessionTimer = (socketId, fn, delayMs) => {
   session.timers.add(timer);
 };
 
+const normalizeBotChunks = (generated, fallbackText) => {
+  if (Array.isArray(generated)) {
+    const cleaned = generated
+      .map((item) => (typeof item === "string" ? item.trim() : ""))
+      .filter(Boolean);
+    if (cleaned.length > 0) return cleaned.slice(0, 2);
+  }
+  if (typeof generated === "string" && generated.trim()) {
+    return [generated.trim()];
+  }
+  return [fallbackText];
+};
+
 app.get("/", (req, res) => {
   res.send("Cumillar Adda backend is running!");
 });
@@ -135,7 +148,18 @@ io.on("connection", (socket) => {
       replyTo: replyTo || null,
     });
 
-    const session = botSessions.get(socket.id);
+    let session = botSessions.get(socket.id);
+    if (!session && typeof roomId === "string" && roomId.startsWith("bot#")) {
+      const bot = pickBotForArea(socket.area);
+      session = {
+        bot,
+        roomId,
+        history: [],
+        usedReplies: new Set(),
+        timers: new Set(),
+      };
+      botSessions.set(socket.id, session);
+    }
     if (!session) return;
 
     // roomId সামান্য মিসম্যাচ হলেও সেশন একটিভ থাকলে আপডেট করে নাও
@@ -147,14 +171,20 @@ io.on("connection", (socket) => {
     if (session.history.length > 16) session.history.shift();
 
     // স্বাভাবিক ও দ্রুত উইন্ডো: 4s থেকে 7s
-    const rawDelay = getHumanReplyDelay(cleanText);
+    const rawDelay =
+      typeof getHumanReplyDelay === "function"
+        ? getHumanReplyDelay(cleanText)
+        : 4000 + Math.floor(Math.random() * 3001);
     const replyDelay =
       Number.isFinite(rawDelay) && rawDelay >= 4000 && rawDelay <= 7000
         ? rawDelay
         : 4000 + Math.floor(Math.random() * 3001);
 
     // কনটেক্সট-ম্যাচড রিঅ্যাকশন (রিপ্লাইয়ের কাছাকাছি সময়ে, খুব কম চান্সে)
-    const reactionKey = pickContextualReaction(cleanText, session.bot.mood);
+    const reactionKey =
+      typeof pickContextualReaction === "function"
+        ? pickContextualReaction(cleanText, session.bot?.mood)
+        : null;
     if (reactionKey) {
       const reactionDelay = Math.max(2200, replyDelay - 1200);
       scheduleSessionTimer(
@@ -176,7 +206,9 @@ io.on("connection", (socket) => {
         const currentSession = botSessions.get(socket.id);
         if (!currentSession) return;
 
-        let chunks = ["hmm"];
+        const fallbackText = currentSession.bot?.openers?.[0] || "hmm bolo";
+        let chunks = [fallbackText];
+
         try {
           const generated = await Promise.race([
             generateHumanReply({
@@ -189,11 +221,10 @@ io.on("connection", (socket) => {
               setTimeout(() => reject(new Error("bot_timeout")), 2500)
             ),
           ]);
-          if (Array.isArray(generated) && generated.length > 0) {
-            chunks = generated;
-          }
-        } catch {
-          chunks = [currentSession.bot.openers?.[0] || "hmm bolo"];
+          chunks = normalizeBotChunks(generated, fallbackText);
+        } catch (err) {
+          console.error("Bot reply fallback:", err?.message || err);
+          chunks = [fallbackText];
         }
 
         let cumulativeDelay = 0;
