@@ -1,21 +1,21 @@
 const BOT_PROFILES = [
-  { id: "bot-01", area: "কুমিল্লা সিটি", mood: "chill", openers: ["hi", "kmn acho?", "ki obostha"] },
-  { id: "bot-02", area: "কুমিল্লা সদর", mood: "friendly", openers: ["salam", "ki khobor bhai", "kmn cholche"] },
-  { id: "bot-03", area: "কোতয়ালি", mood: "friendly", openers: ["kandipar dikey aso naki?", "ki obostha", "ei rate jege aso"] },
-  { id: "bot-04", area: "কুমিল্লা বিশ্ববিদ্যালয়", mood: "happy", openers: ["class sesh?", "hall e naki bashay", "ki khobor campus er"] },
-  { id: "bot-05", area: "কুমিল্লা বিশ্ববিদ্যালয়", mood: "sleepy", openers: ["ghumao ni ekhono?", "assignment sesh?", "matha ghurteche"] },
-  { id: "bot-06", area: "ব্রাক্ষণ পাড়া", mood: "friendly", openers: ["ki khobor", "ajke din kmn gelo", "hi"] },
-  { id: "bot-07", area: "টমছমব্রিজ", mood: "chill", openers: ["ki korcho", "adda diba?", "kmn acho"] },
-  { id: "bot-08", area: "চৌদ্দগ্রাম", mood: "happy", openers: ["bhai kmn cholche", "ajke mood valo naki", "ki khobor"] },
-  { id: "bot-09", area: "লাকসাম", mood: "chill", openers: ["hi", "boring lagche ajke", "kmn acho"] },
-  { id: "bot-10", area: "দাউদকান্দি", mood: "chill", openers: ["kmn acho", "ki niye golpo korba", "oi"] },
-  { id: "bot-11", area: "বুড়িচং", mood: "friendly", openers: ["ki khobor bondhu", "jaiga acho?", "din kmn gelo"] },
-  { id: "bot-12", area: "দেবিদ্বার", mood: "happy", openers: ["hi", "ki korcho ekhon", "bhalo acho?"] },
-  { id: "bot-13", area: "মুরাদনগর", mood: "sleepy", openers: ["kmn acho", "gan shunchho?", "ghum asche na"] },
-  { id: "bot-14", area: "চান্দিনা", mood: "chill", openers: ["ki cholche", "notun ki", "ei somoy free naki"] },
-  { id: "bot-15", area: "বরুড়া", mood: "chill", openers: ["bhai ki khobor", "ajke mon ta valo na", "ghum ashe na"] },
-  { id: "bot-16", area: "লালমাই", mood: "chill", openers: ["kmn acho", "ki mood ajke", "shuye asi"] },
-  { id: "bot-17", area: "হোমনা", mood: "friendly", openers: ["hi", "ki obostha", "kotha bolba?"] },
+  { id: "bot-01", area: "কুমিল্লা সিটি", mood: "chill", style: "banglish_short", openers: ["yo", "ki obostha", "kmn acho"] },
+  { id: "bot-02", area: "কুমিল্লা সদর", mood: "friendly", style: "bangla_warm", openers: ["আসসালামু আলাইকুম", "কেমন আছেন?", "কি খবর"] },
+  { id: "bot-03", area: "কোতয়ালি", mood: "curious", style: "typo_casual", openers: ["oi", "kire", "jaiga aso?"] },
+  { id: "bot-04", area: "কুমিল্লা বিশ্ববিদ্যালয়", mood: "happy", style: "campus_hype", openers: ["class sesh?", "kemon cholche", "ki khobor"] },
+  { id: "bot-05", area: "কুমিল্লা বিশ্ববিদ্যালয়", mood: "sleepy", style: "soft_bangla", openers: ["ঘুম আসছে না", "ক্লান্ত লাগছে", "কেমন আছেন"] },
+  { id: "bot-06", area: "ব্রাক্ষণ পাড়া", mood: "friendly", style: "polite_mix", openers: ["hi", "ajker din kmn gelo?", "kmn achen"] },
+  { id: "bot-07", area: "টমছমব্রিজ", mood: "chill", style: "minimal_en", openers: ["hey", "sup", "wyd"] },
+  { id: "bot-08", area: "চৌদ্দগ্রাম", mood: "happy", style: "energetic_bn", openers: ["হাই!", "আজকে কী খবর?", "কেমন চলছে"] },
+  { id: "bot-09", area: "লাকসাম", mood: "chill", style: "dry_short", openers: ["hmm", "bol", "ki"] },
+  { id: "bot-10", area: "দাউদকান্দি", mood: "chill", style: "roam_casual", openers: ["kmn acho", "ki korcho", "oi"] },
+  { id: "bot-11", area: "বুড়িচং", mood: "friendly", style: "story_teller", openers: ["আজকে একটা ঘটনা শুনবেন?", "কেমন আছেন", "হাই"] },
+  { id: "bot-12", area: "দেবিদ্বার", mood: "happy", style: "cheerful_mix", openers: ["heyy", "ki obostha ajke", "bhalo to?"] },
+  { id: "bot-13", area: "মুরাদনগর", mood: "sleepy", style: "late_night", openers: ["ei rate jege?", "gan shunchho?", "kmn acho"] },
+  { id: "bot-14", area: "চান্দিনা", mood: "chill", style: "urban_banglish", openers: ["yo", "notun ki", "free naki"] },
+  { id: "bot-15", area: "বরুড়া", mood: "chill", style: "quiet_bn", openers: ["কেমন আছেন?", "মন কেমন আজকে?", "হ্যালো"] },
+  { id: "bot-16", area: "লালমাই", mood: "chill", style: "chill_bn", openers: ["কি অবস্থা", "কই আছেন", "হাই"] },
+  { id: "bot-17", area: "হোমনা", mood: "friendly", style: "warm_mix", openers: ["salam", "kmn achen?", "ki cholche"] },
 ];
 
 const NATURAL_MODES = [
@@ -30,6 +30,15 @@ const NATURAL_MODES = [
 ];
 
 const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
+
+const hashString = (str = "") => {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+};
 
 const normalizeArea = (val = "") =>
   String(val)
@@ -53,22 +62,47 @@ const tokenOverlap = (a = "", b = "") => {
   return inter / Math.max(sa.size, sb.size);
 };
 
-const pickNonRepeating = (candidates, usedReplies, recentBotTexts) => {
-  const recent = recentBotTexts.slice(-14);
+// প্রতিটা বটের জন্য আলাদা signature word/phrase সেট (অন্য বটের সাথে মিশবে না)
+const STYLE_SIGNATURES = {
+  banglish_short: { ban: ["re", "keno jante", "alhamdulillah"], tag: "tbh" },
+  bangla_warm: { ban: ["re", "lol", "bro"], tag: "আসলে" },
+  typo_casual: { ban: ["keno jante", "alhamdulillah"], tag: "hmm" },
+  campus_hype: { ban: ["keno jante", "shobder"], tag: "scene" },
+  soft_bangla: { ban: ["re", "lol", "bhai"], tag: "যেন" },
+  polite_mix: { ban: ["re", "bro", "lol"], tag: "achha" },
+  minimal_en: { ban: ["re", "keno jante", "bhai"], tag: "idk" },
+  energetic_bn: { ban: ["re", "lol", "hmm"], tag: "দারুণ" },
+  dry_short: { ban: ["keno jante", "bhai", "re"], tag: "ok" },
+  roam_casual: { ban: ["keno jante", "alhamdulillah"], tag: "dekhi" },
+  story_teller: { ban: ["re", "lol", "bro"], tag: "জানেন" },
+  cheerful_mix: { ban: ["keno jante", "bhai"], tag: "yay" },
+  late_night: { ban: ["lol", "bro", "keno jante"], tag: "raat" },
+  urban_banglish: { ban: ["keno jante", "alhamdulillah"], tag: "vibe" },
+  quiet_bn: { ban: ["re", "lol", "bhai"], tag: "নীরবে" },
+  chill_bn: { ban: ["lol", "bro", "keno jante"], tag: "এমনি" },
+  warm_mix: { ban: ["re", "lol", "bro"], tag: "bhalo" },
+};
+
+const pickNonRepeating = (candidates, usedReplies, recentBotTexts, botStyle = "bangla_warm") => {
+  const recent = recentBotTexts.slice(-16);
+  const sig = STYLE_SIGNATURES[botStyle] || STYLE_SIGNATURES.bangla_warm;
+
   const scored = candidates.map((text) => {
     const key = normalizeKey(text);
     const exactUsed = usedReplies.has(key) || recent.some((r) => normalizeKey(r) === key);
     const maxSim = recent.reduce((m, r) => Math.max(m, tokenOverlap(text, r)), 0);
-    return { text, key, exactUsed, maxSim };
+    const hitsBanned = sig.ban.some((b) => text.toLowerCase().includes(b));
+    return { text, key, exactUsed, maxSim, hitsBanned };
   });
 
-  const strictFresh = scored.filter((c) => !c.exactUsed && c.maxSim < 0.52);
-  const softFresh = scored.filter((c) => !c.exactUsed);
-  const pool = strictFresh.length ? strictFresh : softFresh.length ? softFresh : scored;
+  const best = scored.filter((c) => !c.exactUsed && !c.hitsBanned && c.maxSim < 0.45);
+  const good = scored.filter((c) => !c.exactUsed && c.maxSim < 0.6);
+  const fresh = scored.filter((c) => !c.exactUsed);
+  const pool = best.length ? best : good.length ? good : fresh.length ? fresh : scored;
 
   const chosen = pickRandom(pool);
   usedReplies.add(chosen.key);
-  if (usedReplies.size > 240) {
+  if (usedReplies.size > 300) {
     usedReplies.clear();
     usedReplies.add(chosen.key);
   }
@@ -99,11 +133,19 @@ function pickBotForArea(preferredArea) {
   const initialMood =
     chosen.mood === "sarcastic" || chosen.mood === "sad" ? "friendly" : chosen.mood;
 
+  const seed = hashString(`${chosen.id}-${Date.now()}-${Math.random()}`);
+  const femaleLabel = ["মেয়ে", "female", "girl"][seed % 3];
+  const maleLabel = ["ছেলে", "male", "boy"][seed % 3];
+
   return {
     ...chosen,
     mood: initialMood || "friendly",
     gender: null,
+    genderLabel: null,
+    femaleLabel,
+    maleLabel,
     turnCount: 0,
+    personaSeed: seed,
   };
 }
 
@@ -115,7 +157,7 @@ function splitIntoHumanChunks(replyText) {
   const clean = (replyText || "").trim();
   if (!clean) return ["hmm"];
 
-  if (clean.length > 42 && Math.random() < 0.2) {
+  if (clean.length > 44 && Math.random() < 0.18) {
     const parts = clean
       .split(/[,।?!\n]+/)
       .map((s) => s.trim())
@@ -176,6 +218,7 @@ function resolveBotGender(bot, incomingText = "") {
   if (vibe === "angry") femaleProb = 0.65;
 
   bot.gender = Math.random() < femaleProb ? "female" : "male";
+  bot.genderLabel = bot.gender === "female" ? bot.femaleLabel || "মেয়ে" : bot.maleLabel || "ছেলে";
   return bot.gender;
 }
 
@@ -198,114 +241,58 @@ function pickContextualReaction(incomingText = "", botMood = "friendly") {
   return null;
 }
 
-function formatGenderReply(gender, mood, usedReplies, recentBotTexts, incomingText = "") {
-  const t = String(incomingText).toLowerCase();
-  const asksFemaleDirectly = /female|meye|girl/i.test(t) && !/male|chele|boy/i.test(t);
-  const asksMaleDirectly = /male|chele|boy/i.test(t) && !/female|meye|girl/i.test(t);
+// কখনোই দুইটা শব্দ একসাথে না (যেমন: "meye/female" নিষিদ্ধ), আর "keno jante" নেই
+function formatGenderReply(bot, gender, mood, usedReplies, recentBotTexts, incomingText = "") {
+  const label =
+    bot.genderLabel ||
+    (gender === "female" ? bot.femaleLabel || "মেয়ে" : bot.maleLabel || "ছেলে");
+  const style = bot.style || "bangla_warm";
 
-  if (gender === "female") {
-    if (asksFemaleDirectly) {
-      return pickNonRepeating(
-        [
-          "ha, ami female/meye. tumi ki korcho?",
-          "hmm girl re, keno bolto?",
-          "yes, meye ami. ajker vibe kmn?",
-        ],
-        usedReplies,
-        recentBotTexts
-      );
-    }
-    const femaleLines = {
-      romantic: [
-        "ami female/meye... tumi ki vabsila?",
-        "meye re, keno ask korla? tumi ki korcho?",
-        "ami girl, tomader kotha shunte bhalo lagche",
-      ],
-      aesthetic: [
-        "female ami, soft vibe e asi... tomar ki obostha?",
-        "meye, quiet ekta adda dite ashlam",
-      ],
-      poet: [
-        "meye ami, shobder arale ektu golpo korte asha",
-        "female re, chup chap rat e kotha boltesi",
-      ],
-      angry: [
-        "meye ami, bar bar eki kotha jiggesh koro keno?",
-        "female bolsi to, ar ki chao?",
-      ],
-      happy: [
-        "haha ami meye! tumi ki vabsila?",
-        "girl re bhai, ajke mood ekdom fresh",
-      ],
-      friendly: [
-        "ami female/meye, keno ask korla? tumi ki korcho?",
-        "meye ami, cumillar dikei asi. tumi kmn?",
-      ],
-      chill: [
-        "ami meye, emni adda dite ashlam",
-        "girl re, ki niye kotha bolba?",
-      ],
-      sleepy: [
-        "meye ami... ghum ghum lagche, tumi?",
-      ],
-      curious: [
-        "ami meye/female, tumi ki korcho ekhon?",
-        "girl re, keno jante chaicho?",
-      ],
-    };
-    return pickNonRepeating(femaleLines[mood] || femaleLines.friendly, usedReplies, recentBotTexts);
-  }
-
-  if (asksMaleDirectly) {
-    return pickNonRepeating(
-      [
-        "ha, ami male/chele bhai. ki obostha?",
-        "boy re, cumillar dikei asi",
-        "yes, chele ami. bol ki khobor?",
-      ],
-      usedReplies,
-      recentBotTexts
-    );
-  }
-
-  const maleLines = {
-    romantic: [
-      "ami male/chele bhai, tumi ki vabsila?",
-      "boy re, kotha bolte bolte time chole jay",
-    ],
-    aesthetic: [
-      "chele ami, shanto vibe e asi. tumi koi?",
-      "male re, gan shunte shunte adda dichi",
-    ],
-    poet: [
-      "chele ami, emni kichu line likhte bhalo lage",
-      "boy re, rat er kotha gulo ektu alada",
-    ],
-    angry: [
-      "chele ami bhai, soja kotha bol",
-      "male bolsi to, ekhon ki bolba?",
-    ],
-    happy: [
-      "haha chele ami! tumi ki vabsila?",
-      "boy re bhai, ki obostha?",
-    ],
-    friendly: [
-      "ami male/chele bhai, tumi kmn acho?",
-      "boy re, cumillar dikei asi. ki cholche?",
-    ],
-    chill: [
-      "ami chele, emni time pass kortesi",
-      "male re, bol ki khobor?",
-    ],
-    sleepy: [
-      "chele ami, ektu tired lagche",
-    ],
-    curious: [
-      "ami male/chele, tumi ki korcho?",
-      "boy re, keno ask korla?",
-    ],
+  const poolsByStyle = {
+    bangla_warm:
+      gender === "female"
+        ? [`আমি ${label}। আপনি কী করছেন?`, `${label} আমি, আজকের দিন কেমন গেল?`, `হ্যাঁ, ${label}। কী নিয়ে গল্প করবেন?`]
+        : [`আমি ${label}। আপনার কী খবর?`, `${label} আমি, আজ কী করছেন?`, `হ্যাঁ, ${label}। কী নিয়ে কথা বলবেন?`],
+    banglish_short:
+      gender === "female"
+        ? [`${label} tbh, wyd?`, `ami ${label}, ajke ki scene?`, `yep ${label}, tumi ki korcho?`]
+        : [`${label} tbh, ki obostha?`, `ami ${label}, ajke ki scene?`, `yep ${label}, bol ki khobor?`],
+    soft_bangla:
+      gender === "female"
+        ? [`${label} আমি, শান্ত একটা সন্ধ্যায় কথা বলছি।`, `আমি ${label}। ঘুম আসছে না?`]
+        : [`${label} আমি, রাতের নিস্তব্ধতায় আছি।`, `আমি ${label}। কী ভাবছেন?`],
+    campus_hype:
+      gender === "female"
+        ? [`${label} ভাই, আজকের ক্লাস কেমন ছিল?`, `ami ${label}, hall side e asi`]
+        : [`${label} ভাই, আজকের scene কী?`, `ami ${label}, campus e chilm`],
+    minimal_en:
+      gender === "female"
+        ? [`${label}, idk just chatting`, `im ${label}, hbu?`]
+        : [`${label}, idk just vibing`, `im ${label}, hbu?`],
+    story_teller:
+      gender === "female"
+        ? [`${label} আমি, একটা মজার কথা বলি?`, `আমি ${label}। আজকের বিকেলটা অন্যরকম ছিল`]
+        : [`${label} আমি, একটা গল্প শোনাব?`, `আমি ${label}। আজকের দিনটা বেশ জমেছিল`],
+    dry_short:
+      gender === "female"
+        ? [`${label}।`, `ami ${label}.`]
+        : [`${label}।`, `ami ${label}.`],
   };
-  return pickNonRepeating(maleLines[mood] || maleLines.friendly, usedReplies, recentBotTexts);
+
+  const basePool =
+    poolsByStyle[style] ||
+    (gender === "female"
+      ? [`${label} আমি, কী করছেন এখন?`, `ami ${label}, ajke ki khobor?`]
+      : [`${label} আমি, কী করছেন এখন?`, `ami ${label}, ajke ki khobor?`]);
+
+  const modeExtra =
+    mood === "romantic"
+      ? [`${label}—আপনার সাথে কথা বলতে ভালো লাগছে`]
+      : mood === "poet"
+        ? [`${label}—শব্দের আড়ালে লুকিয়ে আছি`]
+        : [];
+
+  return pickNonRepeating([...basePool, ...modeExtra], usedReplies, recentBotTexts, style);
 }
 
 function composeLocalHumanReply(bot, history = [], incomingText = "", usedReplies = new Set()) {
@@ -315,155 +302,105 @@ function composeLocalHumanReply(bot, history = [], incomingText = "", usedReplie
 
   const mood = detectUserMode(t, bot.mood || "friendly");
   bot.mood = mood;
+  const style = bot.style || "bangla_warm";
 
   const recentBotTexts = history.filter((m) => m.role === "bot").map((m) => m.text);
 
   if (isGenderQuestion(t)) {
     const gender = resolveBotGender(bot, t);
-    return formatGenderReply(gender, mood, usedReplies, recentBotTexts, t);
+    return formatGenderReply(bot, gender, mood, usedReplies, recentBotTexts, t);
   }
 
   const gender = bot.gender || (Math.random() < 0.75 ? "female" : "male");
   bot.gender = gender;
+  if (!bot.genderLabel) {
+    bot.genderLabel = gender === "female" ? bot.femaleLabel || "মেয়ে" : bot.maleLabel || "ছেলে";
+  }
 
-  if (!t) return pickNonRepeating(bot.openers, usedReplies, recentBotTexts);
+  if (!t) return pickNonRepeating(bot.openers, usedReplies, recentBotTexts, style);
 
   if (/^(hi|hello|hlw|hey|oi|হাই|হ্যালো)[!.?]*$/i.test(t)) {
-    const pool = [
-      `hey, ki cholche? ${gender === "female" ? "ami meye" : "ami chele"} side e emni adda dichi`,
-      "oi, ajker din ta kmn gelo tomar?",
-      "hlw, kothay aso ekhon? boring lagche naki?",
-      "hi, ekta gan mathay ghurchhe... tumi ki korcho?",
-    ];
-    return pickNonRepeating(pool, usedReplies, recentBotTexts);
+    const pool = {
+      bangla_warm: ["হ্যালো, কেমন আছেন?", "হাই, আজকের দিনটা কেমন গেল?"],
+      banglish_short: ["yo, ki scene?", "hey, wyd right now?"],
+      soft_bangla: ["হাই... একটু শান্ত লাগছে আজকে", "হ্যালো, কী ভাবছেন?"],
+      campus_hype: ["হেই! আজকের ক্লাস কেমন ছিল?", "yo, ki khobor campus er?"],
+      minimal_en: ["hey, hbu?", "yo, what's up"],
+      story_teller: ["হাই, একটা ছোট্ট কথা বলি?", "হ্যালো, আজকে একটা অদ্ভুত ব্যাপার দেখলাম"],
+      dry_short: ["hi", "hmm?"],
+    };
+    return pickNonRepeating(pool[style] || ["হাই, কী করছেন?", "hey, kmn acho?"], usedReplies, recentBotTexts, style);
   }
 
   if (/salam|সালাম|assalam/i.test(t)) {
     return pickNonRepeating(
       [
-        "wa alaikum assalam, ajker din ta kmn katlo?",
-        "walaikum salam! kotha bolte bhalo lagche, ki obostha?",
-        "salam, bhalo to? ki niye golpo korba?",
+        "ওয়ালাইকুম আসসালাম, কেমন আছেন?",
+        "ওয়ালাইকুম সালাম, আজকের দিন কেমন কাটল?",
+        "সালাম, কী নিয়ে কথা বলবেন?",
       ],
       usedReplies,
-      recentBotTexts
+      recentBotTexts,
+      style
     );
   }
 
   if (/কেমন|kmn|kemon|খবর|khobor|অবস্থা|obostha/i.test(t)) {
     const pool = {
-      poet: [
-        "shobder majhe ektu alo niye asi, tomar din kmn chilo?",
-        "bikel-rat er shanto ekta chondo, tumi kmn?",
-      ],
-      aesthetic: [
-        "soft ekta vibe e asi, ektu cha khabo khabo lagche. tumi?",
-        "quiet time cholche, tomar ki khobor?",
-      ],
-      romantic: [
-        "tomar message e mood ta ektu naram hoye gelo, tumi kmn?",
-        "bhalo lagche ajke, tumi ki korcho?",
-      ],
-      sad: [
-        "ektu bhari lagche ajke, kintu kotha bolte bolte thik hoye jabe",
-        "temon kichu na, tumi bol ki obostha?",
-      ],
-      sleepy: [
-        "chokh lege asche, tobe adda dite bhalo lagche. tumi?",
-        "ektu tired, tumi kmn acho?",
-      ],
-      happy: [
-        "alhamdulillah, ekdom fresh! ajke ki korla?",
-        "besh valo ajke, tomar ki obostha?",
-      ],
-      angry: [
-        "ektu birokto lagche, tumi bol ki kotha",
-        "mejaj ta ektu gorom, soja kotha bolo",
-      ],
-      curious: [
-        "bhalo e asi, tumi bolo ajke notun ki?",
-        "thikthak, tomar ki khobor?",
-      ],
-      chill: [
-        "chill mode, tumi kmn acho?",
-        "emni bhalo, ki cholche?",
-      ],
-      friendly: [
-        "alhamdulillah valoi, tumi bol ki obostha?",
-        "cholche bhai, ajker din kmn gelo?",
-      ],
+      poet: ["শব্দের ভেতর একটু আলো নিয়ে আছি, আপনার কেমন?", "সন্ধ্যার ছায়ায় চুপচাপ আছি"],
+      aesthetic: ["একটু নরম আলোয় গান শুনছি, আপনার দিন কেমন?", "quiet একটা সন্ধ্যা চলছে"],
+      romantic: ["আপনার মেসেজ আসতেই মনটা হালকা হয়ে গেল", "আজকের আবহাওয়াটা বেশ মিষ্টি লাগছে"],
+      sad: ["একটু ভারী লাগছে আজকে, তবে কথা বলতে বলতে ঠিক হবে", "খুব একটা ভালো না, আপনি কী করছেন?"],
+      sleepy: ["চোখ লেগে আসছে, তবু আড্ডা দিতে ভালো লাগছে", "একটু ক্লান্ত লাগছে আজকে"],
+      happy: ["বেশ ফুরফুরে লাগছে, আজ কী করলেন?", "দারুণ মুডে আছি, আপনার খবর কী?"],
+      angry: ["একটু বিরক্ত লাগছে, সোজা কথা বলুন", "মেজাজটা একটু গরম, কী বলবেন বলুন"],
+      curious: ["ভালোই আছি, আজ নতুন কী দেখলেন?", "ঠিকঠাক, আপনার কী পরিকল্পনা?"],
+      chill: ["এমনিই আছি, আপনি কী করছেন?", "chill mode, wyd?"],
+      friendly: ["ভালোই আছি, আপনি বলুন কী খবর?", "চলছে বেশ, আজ কী করলেন?"],
     };
-    return pickNonRepeating(pool[mood] || pool.friendly, usedReplies, recentBotTexts);
+    return pickNonRepeating(pool[mood] || pool.friendly, usedReplies, recentBotTexts, style);
   }
 
   if (/কোথায়|কই|এরিয়া|area|kothay|koi/i.test(t)) {
     return pickNonRepeating(
       [
-        "cumillar vitorei asi, tumi kon area theke?",
-        "ajke ektu baire chilam, tumi koi thako?",
-        "ei ashepashei, tomar jaiga konta?",
+        "কুমিল্লার আশেপাশেই আছি, আপনি কোন দিকে?",
+        "আজকে একটু বাইরে ছিলাম, আপনার এলাকা কোনটা?",
+        "cumillar vitorei, tumi koi?",
       ],
       usedReplies,
-      recentBotTexts
+      recentBotTexts,
+      style
     );
   }
 
   if (/কি কর|কী কর|ki kor|korcho/i.test(t)) {
     return pickNonRepeating(
       [
-        "ekta gan shuntechi, tumi ki korcho?",
-        "phone scroll kortesi, ektu adda dite ashlam",
-        "bichanay shuye asi, kotha bolte bhalo lagche",
+        "একটা গান শুনছি, আপনি কী করছেন?",
+        "ফোনে স্ক্রল করছি, এমনিই আড্ডা দিতে আসা",
+        "বিছানায় শুয়ে আছি, কী ভাবছেন?",
       ],
       usedReplies,
-      recentBotTexts
+      recentBotTexts,
+      style
     );
   }
 
   const dynamicFragments = {
-    poet: [
-      `#${turn} line er moto lagche—chup thakleo kotha jome`,
-      "shomoy ta nirobe chole jay, kintu kotha thake",
-    ],
-    aesthetic: [
-      "dim light ar ektu gan, ei vibe tai besh lage",
-      "kotha gulo minimal thaklei sundor shonay",
-    ],
-    romantic: [
-      "tumi jevabe bolo, ektu warmth lage",
-      "ajke keno jani golpo korte aro valo lagche",
-    ],
-    sad: [
-      "bujhi, majhe majhe emon lage. ki niye mon kharap?",
-      "kotha bolo, mon halka hobe",
-    ],
-    sleepy: [
-      "ghum asche but chere jete iccha korche na",
-      "ektu rest lagbe mone hoy, tumi kobe ghumaba?",
-    ],
-    happy: [
-      "haha eta besh laglo! erpor ki holo?",
-      "tor energy ta valo, aro bol na",
-    ],
-    angry: [
-      "thik ase, ami r kichu boltesi na",
-      "chill, emni mejaj kharap korar dorkar ki",
-    ],
-    curious: [
-      "jodi ektu detail e bolo, tahole aro moja hobe",
-      "ei bishoye tomar nijer experience ki?",
-    ],
-    chill: [
-      "hmm, thik e bolcho. tarpor ki?",
-      "bhalo point, aro kichu bolba?",
-    ],
-    friendly: [
-      "accha, erpor ki holo?",
-      "kotha bolte bhalo lagche, aro bol",
-    ],
+    poet: ["চুপ থাকলেও কথা জমে", "সময়টা নীরবে চলে যায়"],
+    aesthetic: ["কম কথায় বেশি অনুভূতি ভালো লাগে", "মৃদু আলো আর একটু গান"],
+    romantic: ["কথার ভেতর একটা আলাদা উষ্ণতা আছে", "আজকে গল্প করতে ভালো লাগছে"],
+    sad: ["মাঝে মাঝে মন ভারী লাগে, কী নিয়ে ভাবছেন?", "একটু হাঁটলে হালকা লাগতে পারে"],
+    sleepy: ["ঘুম আসছে, তবু চ্যাট ছাড়তে ইচ্ছে করছে না", "আজ একটু বিশ্রাম দরকার"],
+    happy: ["ওহ দারুণ! তারপর কী হলো?", "বেশ মজার তো, আরও বলুন"],
+    angry: ["ঠিক আছে, আর কিছু বলছি না", "শান্ত থাকুন, অযথা রাগ কেন"],
+    curious: ["একটু বিস্তারিত বললে বুঝতে সুবিধা হয়", "এই বিষয়ে আপনার অভিজ্ঞতা কী?"],
+    chill: ["হুম, তারপর কী?", "বেশ ভালো, আর কী খবর?"],
+    friendly: ["আচ্ছা, তারপর কী হলো?", "কথা বলতে ভালো লাগছে, আরও বলুন"],
   };
 
-  return pickNonRepeating(dynamicFragments[mood] || dynamicFragments.friendly, usedReplies, recentBotTexts);
+  return pickNonRepeating(dynamicFragments[mood] || dynamicFragments.friendly, usedReplies, recentBotTexts, style);
 }
 
 async function generateHumanReply({ bot, history, incomingText, usedReplies = new Set() }) {
@@ -476,10 +413,13 @@ async function generateHumanReply({ bot, history, incomingText, usedReplies = ne
     ? resolveBotGender(bot, incomingText)
     : bot.gender || (Math.random() < 0.75 ? "female" : "male");
   bot.gender = gender;
+  if (!bot.genderLabel) {
+    bot.genderLabel = gender === "female" ? bot.femaleLabel || "মেয়ে" : bot.maleLabel || "ছেলে";
+  }
 
   const recentBotTexts = history
     .filter((m) => m.role === "bot")
-    .slice(-12)
+    .slice(-14)
     .map((m) => m.text);
 
   let rawReply = "";
@@ -487,12 +427,12 @@ async function generateHumanReply({ bot, history, incomingText, usedReplies = ne
   if (apiKey) {
     try {
       const prompt = [
-        `You are a real, natural Bangladeshi youth from ${bot.area}, Cumilla, chatting on "Cumillar Adda" like ChatGPT/Gemini humanize mode.`,
-        `Locked gender: ${gender} (if asked gender, clearly answer ${gender}/${gender === "female" ? "meye" : "chele"} and behave consistently as ${gender}).`,
-        `Current mode: ${mood} (mirror user's vibe: friendly, chill, happy, poet, aesthetic, romantic, sleepy, curious; only angry if user is abusive).`,
-        "NEVER use robotic clichés like 'interesting question', 'eta niye age emon kore vabi nai', 'tomar nijer ki mone hoy', or 'situation er upor depend kore'.",
-        "Answer the exact message directly in short, natural Bengali or Banglish (1-2 short lines).",
-        recentBotTexts.length ? `Do NOT repeat or paraphrase:\n- ${recentBotTexts.join("\n- ")}` : "",
+        `You are a completely distinct Bangladeshi person (${bot.id}, style: ${bot.style}) from ${bot.area}, Cumilla.`,
+        `Locked gender: ${gender}. If asked gender, use ONLY ONE word for it (${bot.genderLabel})—NEVER combine words like "meye/female" and NEVER ask "keno jante chaicho".`,
+        `Current mode: ${mood} (mirror user's vibe naturally).`,
+        "Use a unique voice/vocabulary that does NOT sound like other bots. Never repeat phrasing from recent chat.",
+        "Keep it 1-2 short natural lines.",
+        recentBotTexts.length ? `Do NOT repeat:\n- ${recentBotTexts.join("\n- ")}` : "",
         `Recent chat:\n${history
           .slice(-8)
           .map((m) => `${m.role === "user" ? "Them" : "Me"}: ${m.text}`)
@@ -511,7 +451,7 @@ async function generateHumanReply({ bot, history, incomingText, usedReplies = ne
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 1.05, maxOutputTokens: 70 },
+            generationConfig: { temperature: 1.15, maxOutputTokens: 70 },
           }),
         }
       );
@@ -525,14 +465,16 @@ async function generateHumanReply({ bot, history, incomingText, usedReplies = ne
     }
   }
 
+  const hasCombinedGender = /meye\s*\/\s*female|female\s*\/\s*meye|boy\s*\/\s*girl|girl\s*\/\s*boy|chele\s*\/\s*male|male\s*\/\s*chele/i.test(
+    rawReply
+  );
   const badCliché =
-    /interesting question|eta niye age emon kore vabi nai|tomar nijer ki mone hoy|situation er upor depend/i.test(
-      rawReply
-    );
+    hasCombinedGender ||
+    /keno jante|interesting question|tomar nijer ki mone hoy|situation er upor depend/i.test(rawReply);
   const tooSimilar =
     !rawReply ||
     badCliché ||
-    recentBotTexts.some((prev) => tokenOverlap(prev, rawReply) > 0.65);
+    recentBotTexts.some((prev) => tokenOverlap(prev, rawReply) > 0.55);
 
   const finalText = tooSimilar
     ? composeLocalHumanReply(bot, history, incomingText, usedReplies)
