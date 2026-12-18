@@ -3,7 +3,6 @@ const http = require("http");
 const { Server } = require("socket.io");
 const cors = require("cors");
 const {
-  BOT_PROFILES,
   pickBotForArea,
   getHumanReplyDelay,
   pickContextualReaction,
@@ -24,21 +23,22 @@ const io = new Server(server, {
 let waitingQueue = [];
 const BOT_FALLBACK_DELAY_MS = 4500;
 const pendingBotTimers = new Map(); // socket.id -> timeoutId
-const botSessions = new Map(); // socket.id -> { bot, roomId, history, timers: Set }
+const botSessions = new Map(); // socket.id -> { bot, roomId, history, usedReplies, timers }
 
-const MIN_DISPLAY_BOTS = Math.max(15, BOT_PROFILES.length);
-let countJitter = Math.floor(Math.random() * 5);
+// অনলাইন কাউন্ট যেন 15–34 এর মধ্যে স্বাভাবিকভাবে ওঠানামা করে
+let virtualActiveBase = 17 + Math.floor(Math.random() * 8); // শুরুতে 17–24
 
 const emitOnlineCount = () => {
   const realClients = io.engine.clientsCount || 0;
-  const displayedCount = realClients + MIN_DISPLAY_BOTS + countJitter;
-  io.emit("online_count", displayedCount);
+  io.emit("online_count", realClients + virtualActiveBase);
 };
 
 setInterval(() => {
-  countJitter = Math.floor(Math.random() * 5);
+  const deltaPool = [-2, -1, -1, 0, 1, 1, 2];
+  const delta = deltaPool[Math.floor(Math.random() * deltaPool.length)];
+  virtualActiveBase = Math.max(14, Math.min(33, virtualActiveBase + delta));
   emitOnlineCount();
-}, 25000);
+}, 18000);
 
 const clearBotFallback = (socketId) => {
   const timer = pendingBotTimers.get(socketId);
@@ -110,6 +110,7 @@ io.on("connection", (socket) => {
           bot,
           roomId,
           history: [],
+          usedReplies: new Set(),
           timers: new Set(),
         });
 
@@ -142,48 +143,62 @@ io.on("connection", (socket) => {
 
     const replyDelay = getHumanReplyDelay(cleanText);
 
-    // আলাদা সময়ে খুব কম চান্সে রিঅ্যাকশন (রিপ্লাইয়ের সাথে একসাথে নয়)
-    const reactionKey = pickContextualReaction(cleanText);
+    // কনটেক্সট-ম্যাচড রিঅ্যাকশন (রিপ্লাইয়ের আলাদা সময়ে, খুব কম চান্সে)
+    const reactionKey = pickContextualReaction(cleanText, session.bot.mood);
     if (reactionKey) {
-      const reactionDelay = replyDelay + 4000 + Math.floor(Math.random() * 14000);
-      scheduleSessionTimer(socket.id, () => {
-        socket.emit("receive_reaction", {
-          messageId: msgId,
-          reactionKey,
-          fromSender: "stranger",
-        });
-      }, reactionDelay);
+      const reactionDelay =
+        Math.max(5000, replyDelay - 3000) + Math.floor(Math.random() * 8000);
+      scheduleSessionTimer(
+        socket.id,
+        () => {
+          socket.emit("receive_reaction", {
+            messageId: msgId,
+            reactionKey,
+            fromSender: "stranger",
+          });
+        },
+        reactionDelay
+      );
     }
 
-    scheduleSessionTimer(socket.id, async () => {
-      const chunks = await generateHumanReply({
-        bot: session.bot,
-        history: session.history,
-        incomingText: cleanText,
-      });
+    scheduleSessionTimer(
+      socket.id,
+      async () => {
+        const chunks = await generateHumanReply({
+          bot: session.bot,
+          history: session.history,
+          incomingText: cleanText,
+          usedReplies: session.usedReplies,
+        });
 
-      let cumulativeDelay = 0;
-      chunks.forEach((chunk, idx) => {
-        if (idx > 0) {
-          cumulativeDelay += 2500 + Math.floor(Math.random() * 6500);
-        }
+        let cumulativeDelay = 0;
+        chunks.forEach((chunk, idx) => {
+          if (idx > 0) {
+            cumulativeDelay += 3000 + Math.floor(Math.random() * 6000);
+          }
 
-        scheduleSessionTimer(socket.id, () => {
-          session.history.push({ role: "bot", text: chunk });
-          if (session.history.length > 16) session.history.shift();
+          scheduleSessionTimer(
+            socket.id,
+            () => {
+              session.history.push({ role: "bot", text: chunk });
+              if (session.history.length > 16) session.history.shift();
 
-          socket.emit("receive_message", {
-            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-            text: chunk,
-            sender: "stranger",
-            replyTo:
-              idx === 0 && Math.random() < 0.35
-                ? { id: msgId, text: cleanText.slice(0, 120), sender: "me" }
-                : null,
-          });
-        }, cumulativeDelay);
-      });
-    }, replyDelay);
+              socket.emit("receive_message", {
+                id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                text: chunk,
+                sender: "stranger",
+                replyTo:
+                  idx === 0 && Math.random() < 0.35
+                    ? { id: msgId, text: cleanText.slice(0, 120), sender: "me" }
+                    : null,
+              });
+            },
+            cumulativeDelay
+          );
+        });
+      },
+      replyDelay
+    );
   });
 
   socket.on("send_reaction", ({ roomId, messageId, reactionKey }) => {
